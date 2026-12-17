@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description"
+    content="MERCHORA Design Lab — Studio kustomisasi merchandise interaktif untuk kaos, hoodie, tote bag, mug, dan tumbler." />
+  <meta name="theme-color" content="#1d708f" />
+  <title>Studio Desain — MERCHORA</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="assets/merchora-logo-concept.png" />
+  <link rel="apple-touch-icon" href="assets/merchora-logo-concept.png" />
+
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/custom-design.css" />
+</head>
+
+<body>
+  <div class="announcement">MERCHORA DESIGN LAB · CUSTOMIZE YOUR MERCHANDISE FREELY</div>
+  <header>
+    <div class="container nav">
+      <a href="index.html#home" class="brand" aria-label="Merchora home">
+        <span class="brand-mark">M.</span>
+        <span>MERCHORA<small>YOUR DESIGN. YOUR MERCH.</small></span>
+      </a>
+      <nav class="navlinks" id="navlinks">
+        <a href="index.html#home">Beranda</a>
+        <a href="index.html#catalog">Katalog</a>
+        <a href="studio.html" style="color: var(--merchora-red);">Studio Desain</a>
+        <a href="#koleksi-kaos">Model Kaos</a>
+        <a href="index.html#how">Cara Pesan</a>
+        <a href="index.html#portfolio">Portofolio</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn btn-primary" onclick="openOrder()">Mulai Pesan <span>↗</span></button>
+        <button class="menu-btn" id="menuBtn" aria-label="Buka menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="studio studio-wide" id="studio">
+      <div class="container">
+        <nav class="design-breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Beranda</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">Studio Desain</span>
+        </nav>
+
+        <div class="studio-heading">
+          <div>
+            <div class="kicker">MERCHORA DESIGN LAB</div>
+            <h2>Design your own merch.</h2>
+          </div>
+          <a class="studio-back" href="index.html#catalog">← Kembali ke Katalog</a>
+        </div>
+
+        <div class="designer-layout">
+          <div class="designer-panel">
+            <div class="studio-panel-head">
+              <h3>Atur desainmu secara bebas</h3>
+              <p>Pilih produk, atur sisi depan/belakang, unggah artwork, atau geser elemen langsung di preview.</p>
+            </div>
+
+            <div class="studio-tabs" role="tablist" aria-label="Kategori kustomisasi">
+              <button class="studio-tab active" type="button" role="tab" aria-selected="true" data-studio-tab="produk">Produk</button>
+              <button class="studio-tab" type="button" role="tab" aria-selected="false" data-studio-tab="artwork">Artwork</button>
+              <button class="studio-tab" type="button" role="tab" aria-selected="false" data-studio-tab="teks">Teks</button>
+              <button class="studio-tab" type="button" role="tab" aria-selected="false" data-studio-tab="tampilan">Tampilan</button>
+            </div>
+
+            <!-- TAB 1: PRODUK & WARNA -->
+            <div class="studio-tab-pane" data-studio-pane="produk">
+              <div class="designer-group">
+                <div class="designer-fields">
+                  <div class="designer-field full">
+                    <label>Pilih produk</label>
+                    <div class="product-pills" role="group" aria-label="Pilih produk">
+                      <button type="button" class="product-pill active" data-product-pill="Kaos Custom" aria-pressed="true">Kaos</button>
+                      <button type="button" class="product-pill" data-product-pill="Hoodie Custom" aria-pressed="false">Hoodie</button>
+                      <button type="button" class="product-pill" data-product-pill="Tote Bag Custom" aria-pressed="false">Tote Bag</button>
+                      <button type="button" class="product-pill" data-product-pill="Mug Custom" aria-pressed="false">Mug</button>
+                      <button type="button" class="product-pill" data-product-pill="Tumbler Custom" aria-pressed="false">Tumbler</button>
+                    </div>
+                    <select id="designProduct" class="sr-only-select" aria-label="Pilih produk">
+                      <option value="Kaos Custom">Kaos Custom</option>
+                      <option value="Hoodie Custom">Hoodie Custom</option>
+                      <option value="Tote Bag Custom">Tote Bag Custom</option>
+                      <option value="Mug Custom">Mug Custom</option>
+                      <option value="Tumbler Custom">Tumbler Custom</option>
+                    </select>
+                  </div>
+
+                  <div id="opsi-model-kaos" class="designer-field full">
+                    <div class="designer-fields">
+                      <div class="designer-field">
+                        <label for="model-kaos">Model kaos</label>
+                        <select id="model-kaos"></select>
+                      </div>
+                      <div class="designer-field">
+                        <label for="corak-kaos">Corak kain</label>
+                        <select id="corak-kaos">
+                          <option value="polos">Polos</option>
+                          <option value="heather">Heathered</option>
+                        </select>
+                      </div>
+                    </div>
+                    <a class="studio-jump-link" href="#koleksi-kaos">Lihat semua model &amp; warna kaos ↓</a>
+                  </div>
+
+                  <div class="designer-field full" id="sideToggleWrap">
+                    <label>Sisi yang dikustomisasi</label>
+                    <div class="side-toggle" role="group" aria-label="Pilih sisi produk">
+                      <button type="button" class="side-btn active" data-side-btn="front" aria-pressed="true">Sisi Depan</button>
+                      <button type="button" class="side-btn" data-side-btn="back" aria-pressed="false">Sisi Belakang</button>
+                    </div>
+                  </div>
+
+                  <div class="designer-field full">
+                    <label for="designColor">Warna dasar produk <output id="studio-color-name">#1d708f</output></label>
+                    <div class="studio-colors">
+                      <input id="designColor" type="color" value="#1d708f" aria-label="Pilih warna custom produk">
+                      <div id="palet-kaos" class="kaos-warna" role="group" aria-label="Palet warna kaos"></div>
+                      <div id="general-palet" class="color-swatch-row" role="group" aria-label="Palet warna produk" hidden></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 2: ARTWORK / GAMBAR -->
+            <div class="studio-tab-pane" data-studio-pane="artwork" hidden>
+              <div class="designer-group">
+                <div class="designer-fields">
+                  <div class="designer-field full">
+                    <label for="designArtwork">Upload gambar / logo</label>
+                    <div class="designer-upload studio-upload-zone" id="studioUploadZone">
+                      <input id="designArtwork" type="file" accept="image/png,image/jpeg,image/webp">
+                      <div class="upload-row">
+                        <div class="hint" id="designFileHint">PNG, JPG, atau WEBP · Maksimal 5 MB</div>
+                        <button type="button" class="studio-mini-btn" id="hapus-artwork" hidden>Hapus</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="designer-field full">
+                    <label for="designScale">Ukuran artwork <output id="designScaleValue">100%</output></label>
+                    <input id="designScale" type="range" min="40" max="160" value="100">
+                  </div>
+
+                  <div class="designer-field">
+                    <label for="designArtX">Geser kiri / kanan <output id="designArtXValue">Tengah</output></label>
+                    <input id="designArtX" type="range" min="-100" max="100" value="0">
+                  </div>
+
+                  <div class="designer-field">
+                    <label for="designY">Geser atas / bawah <output id="designYValue">Tengah</output></label>
+                    <input id="designY" type="range" min="25" max="75" value="48">
+                  </div>
+
+                  <div class="designer-field">
+                    <label for="designArtRotate">Rotasi <output id="designArtRotateValue">0°</output></label>
+                    <input id="designArtRotate" type="range" min="-45" max="45" value="0">
+                  </div>
+
+                  <div class="designer-field">
+                    <label for="designArtOpacity">Opasitas <output id="designArtOpacityValue">100%</output></label>
+                    <input id="designArtOpacity" type="range" min="25" max="100" value="100">
+                  </div>
+
+                  <div class="designer-field full">
+                    <button type="button" class="studio-mini-btn" id="centerArtwork">Pusatkan Posisi Artwork</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 3: TEKS & TIPOGRAFI -->
+            <div class="studio-tab-pane" data-studio-pane="teks" hidden>
+              <div class="designer-group">
+                <div class="designer-fields">
+                  <div class="designer-field full">
+                    <label for="designText">Tulisan utama</label>
+                    <input id="designText" type="text" maxlength="40" placeholder="Contoh: YOUR BRAND">
+                  </div>
+
+                  <div class="designer-field full">
+                    <label for="designSubText">Sub-tulisan / tagline (opsional)</label>
+                    <input id="designSubText" type="text" maxlength="48" placeholder="Contoh: EST. 2026 · COMMUNITY">
+                  </div>
+
+                  <div class="designer-field">
+                    <label for="designFont">Gaya tulisan</label>
+                    <select id="designFont">
+                      <option value="Arial, sans-serif">Bold modern</option>
+                      <option value="Impact, sans-serif">Streetwear / bold</option>
+                      <option value="Georgia, serif">Classic serif</option>
+                      <option value="'Courier New', monospace">Typewriter</option>
+                      <option value="Trebuchet MS, sans-serif">Rounded casual</option>
+                      <option value="'Palatino Linotype', serif">Editorial</option>
+                    </select>
+                  </div>
+
+                  <div class="designer-field">
+                    <label for="designTextPos">Tata letak teks</label>
+                    <select id="designTextPos">
+                      <option value="below">Di bawah artwork</option>
+                      <option value="above">Di atas artwork</option>
+                      <option value="free">Posisi bebas (geser)</option>
+                    </select>
+                  </div>
+
+                  <div class="designer-field full">
+                    <label for="designTextColor">Warna tulisan</label>
+                    <div class="studio-colors">
+                      <input id="designTextColor" type="color" value="#ffffff" style="width: 38px;">
+                      <div class="color-swatch-row">
+                        <button type="button" title="Putih" aria-label="Teks Putih" style="--warna: #ffffff" data-text-color="#ffffff"></button>
+                        <button type="button" title="Hitam" aria-label="Teks Hitam" style="--warna: #20282d" data-text-color="#20282d"></button>
+                        <button type="button" title="Emas Merchora" aria-label="Teks Emas" style="--warna: #f7b334" data-text-color="#f7b334"></button>
+                        <button type="button" title="Merah Merchora" aria-label="Teks Merah" style="--warna: #bb292d" data-text-color="#bb292d"></button>
+                        <button type="button" title="Biru Teal" aria-label="Teks Biru" style="--warna: #1d708f" data-text-color="#1d708f"></button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="designer-field">
+                    <label for="designTextSize">Ukuran huruf <output id="designTextSizeValue">40px</output></label>
+                    <input id="designTextSize" type="range" min="18" max="64" value="40">
+                  </div>
+
+                  <div class="designer-field">
+                    <label for="designTextSpacing">Jarak huruf <output id="designTextSpacingValue">0px</output></label>
+                    <input id="designTextSpacing" type="range" min="0" max="10" value="0">
+                  </div>
+
+                  <div id="freeTextControls" class="designer-field full" hidden>
+                    <div class="designer-fields">
+                      <div class="designer-field">
+                        <label for="designTextX">Geser teks X <output id="designTextXValue">Tengah</output></label>
+                        <input id="designTextX" type="range" min="-120" max="120" value="0">
+                      </div>
+                      <div class="designer-field">
+                        <label for="designTextY">Geser teks Y <output id="designTextYValue">Tengah</output></label>
+                        <input id="designTextY" type="range" min="20" max="82" value="58">
+                      </div>
+                    </div>
+                    <button type="button" class="studio-mini-btn" id="centerText" style="margin-top: 8px;">Pusatkan Teks</button>
+                  </div>
+
+                  <div class="designer-field full">
+                    <div class="studio-check-row">
+                      <label class="studio-check"><input type="checkbox" id="designTextUppercase"> Huruf kapital semua</label>
+                      <label class="studio-check"><input type="checkbox" id="designTextOutline" checked> Bayangan / outline</label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 4: TAMPILAN & CETAK -->
+            <div class="studio-tab-pane" data-studio-pane="tampilan" hidden>
+              <div class="designer-group">
+                <div class="designer-fields">
+                  <div class="designer-field full">
+                    <label>Latar preview studio</label>
+                    <div class="bg-pills" role="group" aria-label="Pilih latar belakang preview">
+                      <button type="button" class="bg-pill active" data-bg-btn="cream" aria-pressed="true"><span class="dot-swatch" style="background:#f4ead6"></span>Krem</button>
+                      <button type="button" class="bg-pill" data-bg-btn="light" aria-pressed="false"><span class="dot-swatch" style="background:#f7fafb"></span>Putih</button>
+                      <button type="button" class="bg-pill" data-bg-btn="gray" aria-pressed="false"><span class="dot-swatch" style="background:#e4eaed"></span>Abu</button>
+                      <button type="button" class="bg-pill" data-bg-btn="dark" aria-pressed="false"><span class="dot-swatch" style="background:#182832"></span>Gelap</button>
+                    </div>
+                  </div>
+
+                  <div class="designer-field full">
+                    <label for="designPrintMethod">Referensi teknik cetak / sablon</label>
+                    <select id="designPrintMethod">
+                      <option value="DTF Full Color">DTF Full Color (detail &amp; warna bebas)</option>
+                      <option value="Plastisol">Sablon Plastisol (tahan lama &amp; pekat)</option>
+                      <option value="Polyflex">Polyflex / Cutting (teks &amp; logo solid)</option>
+                      <option value="Bordir">Bordir Komputer (tekstur benang)</option>
+                      <option value="Sublimasi / UV Print">Sublimasi / UV Print (mug &amp; tumbler)</option>
+                    </select>
+                  </div>
+
+                  <div class="designer-field full">
+                    <label class="studio-check"><input type="checkbox" id="designShowGuide" checked> Tampilkan garis batas area cetak di preview</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="designer-actions">
+              <button class="btn btn-outline" type="button" id="resetDesign">Reset</button>
+              <button class="btn btn-dark" type="button" id="downloadDesign">Unduh PNG ↓</button>
+              <button class="btn btn-primary" type="button" id="useDesign">Gunakan Desain ↗</button>
+            </div>
+            <div class="studio-note">Preview merupakan simulasi visual. Warna, ukuran cetak, bahan, dan hasil akhir akan
+              dikonfirmasi tim MERCHORA sebelum produksi.</div>
+          </div>
+
+          <div class="designer-stage">
+            <div class="stage-toolbar">
+              <div class="designer-stage-head" style="margin-bottom: 0;">
+                <span>LIVE MOCKUP PREVIEW</span>
+                <span id="designProductLabel">Kaos Custom · Sisi Depan</span>
+              </div>
+            </div>
+
+            <div class="canvas-wrap">
+              <canvas id="designCanvas" width="900" height="760" aria-label="Preview desain merchandise"></canvas>
+            </div>
+
+            <div class="studio-spec-bar" aria-label="Ringkasan spesifikasi desain">
+              <div class="spec-item">
+                <span>Produk</span>
+                <strong id="specProduct">Kaos Custom</strong>
+              </div>
+              <div class="spec-item">
+                <span>Varian &amp; Sisi</span>
+                <strong id="specVariant">Classic Crew · Polos</strong>
+              </div>
+              <div class="spec-item">
+                <span>Warna</span>
+                <strong id="specColor">#1d708f</strong>
+              </div>
+              <div class="spec-item">
+                <span>Teknik / Elemen</span>
+                <strong id="specMethod">DTF Full Color</strong>
+                <div class="hint" id="specElements" style="margin-top:2px;">Belum ada elemen</div>
+              </div>
+            </div>
+
+            <p class="hint">Tips: kamu bisa menggeser artwork atau teks langsung pada gambar preview di atas, atau mengaturnya melalui tab kontrol di sebelah kiri.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="kaos-collection" id="koleksi-kaos" aria-labelledby="judul-koleksi-kaos">
+      <div class="container">
+        <div class="collection-banner">
+          <div class="collection-banner-copy">
+            <p class="collection-kicker">KOLEKSI KAOS LENGAN PENDEK</p>
+            <h2 id="judul-koleksi-kaos">Pilih model &amp; warna dasar.</h2>
+            <p>Bandingkan potongan reguler hingga boxy serta corak kain polos dan heathered sebelum masuk ke editor studio.</p>
+          </div>
+        </div>
+
+        <div class="kaos-layout">
+          <aside class="kaos-filters" aria-label="Filter model kaos">
+            <div class="kaos-filter-head">
+              <h3>Filter</h3>
+              <button type="button" class="filter-clear" id="reset-filter-kaos">Reset</button>
+            </div>
+            <fieldset>
+              <legend>Corak kain</legend>
+              <label><input type="radio" name="filter-corak" value="semua" checked> Semua corak</label>
+              <label><input type="radio" name="filter-corak" value="heather"> Heathered</label>
+              <label><input type="radio" name="filter-corak" value="polos"> Polos</label>
+            </fieldset>
+            <fieldset>
+              <legend>Potongan</legend>
+              <label><input type="radio" name="filter-potongan" value="semua" checked> Semua potongan</label>
+              <label><input type="radio" name="filter-potongan" value="reguler"> Reguler</label>
+              <label><input type="radio" name="filter-potongan" value="boxy"> Boxy</label>
+            </fieldset>
+          </aside>
+
+          <div>
+            <div class="kaos-toolbar">
+              <div class="kaos-result-label">
+                <strong id="jumlah-model" aria-live="polite">3 model</strong>
+                <div class="filter-active" id="filter-aktif"></div>
+              </div>
+              <div class="kaos-sort">
+                <label for="urut-kaos">Urutkan</label>
+                <select id="urut-kaos">
+                  <option value="rekomendasi">Rekomendasi</option>
+                  <option value="nama">Nama (A-Z)</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="daftar-kaos" class="kaos-grid"></div>
+            <p class="kaos-empty" id="kaos-kosong" hidden>Tidak ada model kaos yang cocok dengan filter yang dipilih.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="index.html#home" class="brand"><span class="brand-mark">M.</span><span>MERCHORA<small>YOUR DESIGN. YOUR MERCH.</small></span></a>
+          <p>Custom merchandise platform untuk ide, komunitas, dan identitasmu.</p>
+        </div>
+        <div>
+          <h4>Explore</h4>
+          <a href="index.html#catalog">Katalog Produk</a>
+          <a href="studio.html">Studio Desain</a>
+          <a href="index.html#how">Cara Pemesanan</a>
+          <a href="index.html#portfolio">Portofolio</a>
+        </div>
+        <div>
+          <h4>Information</h4>
+          <a href="index.html#about">Tentang Kami</a>
+          <a href="index.html#how">Alur Pesanan</a>
+          <a href="#" onclick="openTracking();return false">Cek Pesanan</a>
+        </div>
+        <div>
+          <h4>Contact</h4>
+          <a href="#" onclick="showToast('Tambahkan nomor WhatsApp bisnis di bagian konfigurasi.');return false">WhatsApp</a>
+          <a href="mailto:hello@merchora.example">Email</a>
+          <a href="#" onclick="openAdmin();return false">Admin Demo</a>
+        </div>
+      </div>
+      <div class="copyright"><span>© 2026 MERCHORA. Prototype website.</span><span>Designed for your ideas.</span></div>
+    </div>
+  </footer>
+
+  <!-- Order Modal -->
+  <div class="overlay" id="orderOverlay" role="dialog" aria-modal="true" aria-labelledby="orderTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h3 id="orderTitle">Start your order.</h3>
+          <p>Ceritakan merchandise yang ingin kamu buat.</p>
+        </div><button class="close" onclick="closeModal('orderOverlay')" aria-label="Tutup">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="orderFormWrap">
+          <div class="notice">Ini adalah prototype. Formulir akan menyimpan contoh pesanan di browser, bukan mengirim
+            pesanan sungguhan ke server.</div>
+          <form id="orderForm">
+            <div class="form-grid">
+              <div class="field"><label for="customerName">Nama lengkap *</label><input id="customerName" name="name"
+                  required placeholder="Nama kamu"></div>
+              <div class="field"><label for="customerPhone">Nomor WhatsApp *</label><input id="customerPhone"
+                  name="phone" required placeholder="08xxxxxxxxxx"></div>
+              <div class="field"><label for="productSelect">Produk *</label><select id="productSelect" name="product"
+                  required>
+                  <option value="">Pilih produk</option>
+                  <option>Kaos Custom</option>
+                  <option>Hoodie Custom</option>
+                  <option>Tumbler Custom</option>
+                  <option>Mug Custom</option>
+                  <option>Tote Bag Custom</option>
+                  <option>Stiker Custom</option>
+                  <option>Pin &amp; Gantungan Kunci</option>
+                  <option>Lanyard &amp; ID Card</option>
+                </select></div>
+              <div class="field"><label for="quantity">Jumlah pesanan *</label><input id="quantity" name="quantity"
+                  type="number" min="1" value="20" required></div>
+              <div class="field"><label for="color">Warna produk</label><input id="color" name="color"
+                  placeholder="Contoh: Hitam, putih"></div>
+              <div class="field"><label for="size">Ukuran / spesifikasi</label><input id="size" name="size"
+                  placeholder="Contoh: S-XL / 500 ml"></div>
+              <div class="field full"><label for="designFile">Upload desain (opsional)</label>
+                <div class="file-box"><input id="designFile" name="design" type="file"
+                    accept=".png,.jpg,.jpeg,.pdf,.svg">
+                  <div class="hint" id="fileName">Format: PNG, JPG, PDF, atau SVG. File hanya dicatat pada prototype
+                    ini.</div>
+                </div>
+              </div>
+              <div class="field full"><label for="notes">Catatan tambahan</label><textarea id="notes" name="notes"
+                  placeholder="Tuliskan kebutuhan, tenggat acara, atau detail lain."></textarea></div>
+            </div>
+            <div class="modal-actions"><button type="button" class="btn btn-outline"
+                onclick="closeModal('orderOverlay')">Batal</button><button type="submit" class="btn btn-primary">Kirim
+                Permintaan ↗</button></div>
+          </form>
+        </div>
+        <div class="success-state" id="orderSuccess">
+          <div class="success-icon">✓</div>
+          <h3>Permintaan tercatat!</h3>
+          <p class="hint">Nomor order demo kamu:</p>
+          <div class="order-code" id="generatedCode">MER-0001</div>
+          <p class="hint">Simpan nomor ini untuk mencoba fitur tracking. Jika kamu menggunakan Studio Desain, preview
+            mockup ikut dicatat pada pesanan demo. Pada website produksi, admin akan menghubungi pelanggan untuk
+            konfirmasi harga dan detail pesanan.</p><button class="btn btn-dark"
+            onclick="closeModal('orderOverlay');openTracking(document.getElementById('generatedCode').textContent)">Lacak
+            Pesanan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tracking Modal -->
+  <div class="overlay" id="trackingOverlay" role="dialog" aria-modal="true" aria-labelledby="trackingTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h3 id="trackingTitle">Track your order.</h3>
+          <p>Masukkan nomor pesanan untuk melihat status.</p>
+        </div><button class="close" onclick="closeModal('trackingOverlay')">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="trackingForm">
+          <div class="field"><label for="trackingCode">Nomor pesanan</label><input id="trackingCode"
+              placeholder="Contoh: MER-0001" required></div>
+          <button class="btn btn-primary" type="submit">Cek Status ↗</button>
+        </form>
+        <div class="track-result" id="trackResult">
+          <h4 id="trackOrderTitle">Order ditemukan</h4>
+          <p id="trackOrderDesc">Contoh tampilan status pesanan.</p>
+          <div id="trackSteps"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Demo Modal -->
+  <div class="overlay" id="adminOverlay" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h3 id="adminTitle">Admin order desk.</h3>
+          <p>Panel demo untuk melihat pesanan yang tersimpan di browser ini.</p>
+        </div><button class="close" onclick="closeModal('adminOverlay')">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="notice">Panel ini hanya simulasi frontend. Belum menggunakan login, database server, atau
+          sinkronisasi antarperangkat.</div>
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Pelanggan</th>
+                <th>Produk</th>
+                <th>Jumlah</th>
+                <th>Desain</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="adminRows"></tbody>
+          </table>
+        </div>
+        <p class="hint" id="adminEmpty">Belum ada pesanan demo. Buat pesanan melalui tombol Mulai Pesan.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Design Preview Modal -->
+  <div class="overlay" id="previewOverlay" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h3 id="previewTitle">Design preview.</h3>
+          <p>Gambaran desain yang terlampir pada pesanan.</p>
+        </div><button class="close" onclick="closeModal('previewOverlay')" aria-label="Tutup">×</button>
+      </div>
+      <div class="modal-body" id="previewBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Tersimpan</div>
+
+  <script src="js/app.js" defer></script>
+  <script src="js/koleksi-kaos.js" defer></script>
+  <script src="js/studio.js" defer></script>
+</body>
+
+</html>
