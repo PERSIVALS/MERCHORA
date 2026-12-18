@@ -1,0 +1,122 @@
+[
+  {
+    "name": "Hoodie biru",
+    "file": "hoodie-royal-blue.webp",
+    "shoulders": [
+      [
+        0.2,
+        0.24
+      ],
+      [
+        0.8,
+        0.24
+      ]
+    ],
+    "source": "OpenAI ImageGen"
+  },
+  {
+    "name": "Crewneck abu-abu",
+    "file": "crewneck-grey.webp",
+    "shoulders": [
+      [
+        0.22,
+        0.16
+      ],
+      [
+        0.78,
+        0.16
+      ]
+    ],
+    "source": "OpenAI ImageGen"
+  },
+  {
+    "name": "Bomber hitam",
+    "file": "bomber-black.webp",
+    "shoulders": [
+      [
+        0.21,
+        0.2
+      ],
+      [
+        0.79,
+        0.2
+      ]
+    ],
+    "source": "OpenAI ImageGen"
+  },
+  {
+    "name": "Blazer navy",
+    "file": "blazer-navy.webp",
+    "shoulders": [
+      [
+        0.22,
+        0.18
+      ],
+      [
+        0.78,
+        0.18
+      ]
+    ],
+    "source": "OpenAI ImageGen"
+  },
+  {
+    "name": "Polo biru",
+    "file": "polo-blue.webp",
+    "shoulders": [
+      [
+        0.19,
+        0.19
+      ],
+      [
+        0.81,
+        0.19
+      ]
+    ],
+    "source": "OpenAI ImageGen"
+  },
+  {
+    "name": "Kaos biru",
+    "file": "tee-blue.webp",
+    "shoulders": [
+      [
+        0.2,
+        0.17
+      ],
+      [
+        0.8,
+        0.17
+      ]
+    ],
+    "source": "OpenAI ImageGen"
+  },
+  {
+    "name": "Windbreaker hitam",
+    "file": "windbreaker-black.webp",
+    "shoulders": [
+      [
+        0.22,
+        0.24
+      ],
+      [
+        0.78,
+        0.24
+      ]
+    ],
+    "source": "OpenAI ImageGen"
+  },
+  {
+    "name": "Jas hujan kuning",
+    "file": "raincoat-yellow.webp",
+    "shoulders": [
+      [
+        0.22,
+        0.25
+      ],
+      [
+        0.78,
+        0.25
+      ]
+    ],
+    "source": "OpenAI ImageGen"
+  }
+]
