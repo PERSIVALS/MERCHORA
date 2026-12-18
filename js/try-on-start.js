@@ -21,6 +21,8 @@
     });
   }
 
+  window.MerchoraTryOnLoadScript = loadScript;
+
   (async () => {
     try {
       for (const src of scripts) {

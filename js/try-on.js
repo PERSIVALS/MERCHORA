@@ -7,7 +7,6 @@
   const catalog = document.querySelector('#catalog');
   const power = document.querySelector('#power');
   const status = document.querySelector('#status');
-  const help = document.querySelector('#local-help');
   const assets = new URL('assets/try-on/', location.href);
 
   const WIDTH = 1280, HEIGHT = 720;
@@ -25,10 +24,7 @@
     THREE = await runtime.loadThree();
   } catch (error) {
     console.error(error);
-    if (runtime.isFile && help) help.hidden = false;
-    status.textContent = runtime.isFile
-      ? 'Gagal memuat mesin 3D. Periksa koneksi internet atau gunakan server lokal.'
-      : 'Live Try-On gagal dimuat. Periksa koneksi dan muat ulang halaman.';
+    status.textContent = 'Gagal memuat mesin 3D. Periksa folder aset dan muat ulang halaman.';
     return;
   }
 
@@ -239,10 +235,7 @@
       animate(active, performance.now());
     } catch (error) {
       if (session !== active) return;
-      if (runtime.isFile && help && !errors[error.name] && !error.userMessage) {
-        help.hidden = false;
-      }
-      stop(errors[error.name] ?? error.userMessage ?? 'Pelacakan gagal dimuat. Periksa koneksi internet atau aktifkan kembali kamera.');
+      stop(errors[error.name] ?? error.userMessage ?? 'Pelacakan gagal dimuat. Periksa folder aset lalu aktifkan kembali kamera.');
       console.error(error);
     }
   }
