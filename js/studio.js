@@ -18,10 +18,10 @@
   ];
 
   const STUDIO_BACKGROUNDS = {
-    cream: { fill: "#f4ead6", ring: "#ffffff66", inner: "#1d708f12", shadow: "rgba(35,49,39,.13)", guide: "#ffffffb3" },
-    light: { fill: "#f7fafb", ring: "#ffffff", inner: "#1d708f0d", shadow: "rgba(25,49,62,.10)", guide: "#1d708f66" },
-    gray: { fill: "#e4eaed", ring: "#ffffff88", inner: "#19313e0f", shadow: "rgba(25,49,62,.14)", guide: "#19313e66" },
-    dark: { fill: "#182832", ring: "#ffffff12", inner: "#1d708f24", shadow: "rgba(0,0,0,.38)", guide: "#ffffff88" }
+    cream: { fill: "#f4ead6", ring: "#ffffff66", inner: "#1d708f12", shadow: "rgba(35,49,39,.13)" },
+    light: { fill: "#f7fafb", ring: "#ffffff", inner: "#1d708f0d", shadow: "rgba(25,49,62,.10)" },
+    gray: { fill: "#e4eaed", ring: "#ffffff88", inner: "#19313e0f", shadow: "rgba(25,49,62,.14)" },
+    dark: { fill: "#182832", ring: "#ffffff12", inner: "#1d708f24", shadow: "rgba(0,0,0,.38)" }
   };
 
   function defaultSideState() {
@@ -36,10 +36,10 @@
       textOutline: true,
       textPos: "below",
       textX: 0,
-      textY: 58,
+      textY: 50,
       scale: 100,
       artX: 0,
-      artY: 48,
+      artY: 50,
       artRotate: 0,
       artOpacity: 100,
       image: ""
@@ -62,8 +62,106 @@
   const loadedImages = { front: null, back: null };
   let lastArtBox = null;
   let lastTextBox = null;
-  let dragTarget = null;
   let dragStart = null;
+  let zoomed = false;
+  let viewScale = 1;
+
+  // Photo placement and print rectangles share the 900 × 760 canvas coordinates.
+  // Midtone is the sum of RGB at a normally lit point on each material.
+  const mockups = {
+    "Hoodie Custom": {
+      front: {
+        file: "try-on/hoodie-royal-blue.webp", x: 139, y: 19, height: 680, midtone: 205,
+        shadow: [450, 680, 258], area: { cx: 449, cy: 370, w: 254, h: 102 }
+      },
+      back: {
+        file: "hoodie_back.webp", x: 139, y: 19, height: 680, midtone: 205,
+        shadow: [450, 680, 258], area: { cx: 450, cy: 408, w: 274, h: 330 }
+      }
+    },
+    "Tote Bag Custom": {
+      front: {
+        file: "tote_bag_blank.png", x: 185, y: 0, height: 714, midtone: 620,
+        shadow: [452, 656, 225], area: { cx: 453, cy: 480, w: 314, h: 268 }
+      }
+    },
+    "Mug Custom": {
+      front: {
+        file: "mug_blank.png", x: 62, y: 65, height: 590, midtone: 605,
+        shadow: [377, 581, 182], area: { cx: 376, cy: 374, w: 246, h: 296 }
+      }
+    },
+    "Tumbler Custom": {
+      front: {
+        file: "tumbler_blank.png", x: 238, y: 0, height: 734, midtone: 195,
+        shadow: [451, 678, 130], area: { cx: 451, cy: 390, w: 174, h: 362 }
+      }
+    }
+  };
+
+  // Local file images can taint the canvas, blocking pixel reads and PNG downloads.
+  let offlinePhotos;
+  async function photoSource(file) {
+    if (location.protocol !== "file:") return "assets/" + file;
+    if (!offlinePhotos) {
+      offlinePhotos = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.onload = () => resolve(window.MERCHORA_STUDIO_PHOTOS);
+        script.onerror = reject;
+        script.src = "js/studio-file-assets.js";
+        document.head.append(script);
+      });
+    }
+    return (await offlinePhotos)[file];
+  }
+
+  async function loadPhoto(model) {
+    model.loading = true;
+    try {
+      const img = new Image();
+      img.src = await photoSource(model.file);
+      await img.decode();
+      const canvas = document.createElement("canvas");
+      canvas.height = model.height;
+      canvas.width = Math.round(img.width * model.height / img.height);
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      model.photo = { canvas, ctx, pixels, original: pixels.data.slice() };
+    } catch {
+      model.failed = true;
+    }
+    renderCanvas();
+  }
+
+  // Reuse the last tint during drags. Keep folds, highlights and the neutral
+  // metal lid and foot of the tumbler independent of the selected body color.
+  function tintedPhoto(model, color) {
+    const photo = model.photo;
+    if (photo.color === color) return photo.canvas;
+    const { original, pixels, canvas, ctx } = photo;
+    const channels = color.slice(1).match(/../g).map(hex => parseInt(hex, 16));
+    const isTumbler = model === mockups["Tumbler Custom"].front;
+    const highlight = isTumbler ? 0.5 : 1.1;
+    const shades = channels.map(channel => Uint8ClampedArray.from({ length: 766 }, (_, i) => {
+      const light = i / model.midtone;
+      return light < 1 ? channel * light : channel + (255 - channel) * (light - 1) * highlight;
+    }));
+    for (let i = 0; i < original.length; i += 4) {
+      if (original[i + 3] < 8) {
+        pixels.data[i + 3] = 0;
+        continue;
+      }
+      if (isTumbler && original[i + 2] - original[i] < 22) continue;
+      const light = original[i] + original[i + 1] + original[i + 2];
+      pixels.data[i] = shades[0][light];
+      pixels.data[i + 1] = shades[1][light];
+      pixels.data[i + 2] = shades[2][light];
+    }
+    ctx.putImageData(pixels, 0, 0);
+    photo.color = color;
+    return canvas;
+  }
 
   // Heather texture for back-view shirt rendering
   const backHeather = document.createElement("canvas");
@@ -171,182 +269,28 @@
     ctx.restore();
   }
 
-  function drawMerchBase(product, color, sideKey) {
-    const ctx = designCtx;
-    if (product === "Kaos Custom" && typeof koleksiKaos !== "undefined") {
-      if (sideKey === "back") {
-        const modelEl = byId("model-kaos");
-        const fabricEl = byId("corak-kaos");
-        drawShirtBack(
-          ctx,
-          modelEl ? modelEl.value : "classic",
-          color,
-          fabricEl ? fabricEl.value : "polos"
-        );
-      } else {
-        koleksiKaos.draw(ctx, color);
-      }
-      return;
-    }
-
-    ctx.save();
-    ctx.lineJoin = "round";
-    ctx.lineCap = "round";
-    ctx.lineWidth = 12;
-    ctx.strokeStyle = "#263c30";
-    const gradient = ctx.createLinearGradient(250, 170, 650, 620);
-    gradient.addColorStop(0, "#ffffff22");
-    gradient.addColorStop(0.48, color);
-    gradient.addColorStop(1, "#00000020");
-    ctx.fillStyle = gradient;
-
-    if (product === "Hoodie Custom") {
-      ctx.beginPath();
-      ctx.moveTo(350, 165);
-      ctx.lineTo(270, 205);
-      ctx.lineTo(160, 330);
-      ctx.lineTo(260, 390);
-      ctx.lineTo(315, 325);
-      ctx.lineTo(315, 610);
-      ctx.lineTo(585, 610);
-      ctx.lineTo(585, 325);
-      ctx.lineTo(640, 390);
-      ctx.lineTo(740, 330);
-      ctx.lineTo(630, 205);
-      ctx.lineTo(550, 165);
-      ctx.lineTo(505, 205);
-      ctx.lineTo(395, 205);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      if (sideKey === "back") {
-        // Back hood resting across upper back
-        ctx.beginPath();
-        ctx.moveTo(365, 170);
-        ctx.quadraticCurveTo(450, 92, 535, 170);
-        ctx.quadraticCurveTo(518, 255, 450, 265);
-        ctx.quadraticCurveTo(382, 255, 365, 170);
-        ctx.closePath();
-        ctx.fillStyle = color;
-        ctx.fill();
-        ctx.stroke();
-      } else {
-        ctx.beginPath();
-        ctx.moveTo(365, 174);
-        ctx.quadraticCurveTo(450, 70, 535, 174);
-        ctx.lineTo(510, 250);
-        ctx.quadraticCurveTo(450, 290, 390, 250);
-        ctx.closePath();
-        ctx.fillStyle = color;
-        ctx.fill();
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(420, 235);
-        ctx.lineTo(405, 305);
-        ctx.moveTo(480, 235);
-        ctx.lineTo(495, 305);
-        ctx.strokeStyle = "#f5ebd4";
-        ctx.lineWidth = 7;
-        ctx.stroke();
-        ctx.fillStyle = "#ffffff18";
-        roundedRect(ctx, 365, 445, 170, 95, 20);
-        ctx.fill();
-        ctx.strokeStyle = "#263c30";
-        ctx.lineWidth = 8;
-        ctx.stroke();
-      }
-    } else if (product === "Tote Bag Custom") {
-      ctx.beginPath();
-      ctx.moveTo(310, 260);
-      ctx.lineTo(590, 260);
-      ctx.lineTo(625, 625);
-      ctx.lineTo(275, 625);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(365, 275);
-      ctx.lineTo(365, 195);
-      ctx.quadraticCurveTo(365, 110, 450, 110);
-      ctx.quadraticCurveTo(535, 110, 535, 195);
-      ctx.lineTo(535, 275);
-      ctx.strokeStyle = "#263c30";
-      ctx.lineWidth = 24;
-      ctx.stroke();
-      ctx.strokeStyle = "#ffffff55";
-      ctx.lineWidth = 8;
-      ctx.stroke();
-    } else if (product === "Mug Custom") {
-      ctx.beginPath();
-      ctx.ellipse(610, 405, 90, 120, 0, 0, Math.PI * 2);
-      ctx.strokeStyle = "#263c30";
-      ctx.lineWidth = 28;
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.ellipse(610, 405, 90, 120, 0, 0, Math.PI * 2);
-      ctx.strokeStyle = "#f4ead6";
-      ctx.lineWidth = 12;
-      ctx.stroke();
-      roundedRect(ctx, 260, 250, 350, 310, 36);
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.ellipse(435, 252, 175, 24, 0, 0, Math.PI * 2);
-      ctx.fillStyle = "#ffffff88";
-      ctx.fill();
-      ctx.stroke();
+  function drawMerchBase(model, sideKey) {
+    if (model) {
+      designCtx.drawImage(tintedPhoto(model, state.color), model.x, model.y);
+    } else if (sideKey === "back") {
+      drawShirtBack(designCtx, byId("model-kaos").value, state.color, byId("corak-kaos").value);
     } else {
-      // Tumbler Custom
-      roundedRect(ctx, 355, 165, 190, 70, 18);
-      ctx.fillStyle = "#202b25";
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(350, 225);
-      ctx.lineTo(550, 225);
-      ctx.lineTo(520, 625);
-      ctx.lineTo(380, 625);
-      ctx.closePath();
-      ctx.fillStyle = gradient;
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(365, 245);
-      ctx.lineTo(535, 245);
-      ctx.strokeStyle = "#ffffff66";
-      ctx.lineWidth = 7;
-      ctx.stroke();
+      koleksiKaos.draw(designCtx, state.color);
     }
-    ctx.restore();
   }
 
-  function printAreaMetrics(product, sideKey) {
-    if (product === "Tumbler Custom") {
-      return { cx: 450, cy: 405, w: 145, h: 250 };
-    }
-    if (product === "Mug Custom") {
-      return { cx: 435, cy: 405, w: 230, h: 205 };
-    }
-    if (product === "Tote Bag Custom") {
-      return { cx: 450, cy: 440, w: 245, h: 250 };
-    }
-    if (product === "Hoodie Custom") {
-      return sideKey === "back"
-        ? { cx: 450, cy: 415, w: 230, h: 255 }
-        : { cx: 450, cy: 360, w: 210, h: 175 };
-    }
-    // Kaos Custom
-    return sideKey === "back"
+  function printArea() {
+    const side = activeSideKey();
+    return mockups[state.product]?.[side].area || (side === "back"
       ? { cx: 450, cy: 385, w: 230, h: 270 }
-      : { cx: 450, cy: 390, w: 230, h: 265 };
+      : { cx: 450, cy: 390, w: 230, h: 265 });
   }
 
   function drawSpacedText(ctx, text, x, y, spacing, maxWidth, stroke) {
     if (!spacing) {
       if (stroke) ctx.strokeText(text, x, y, maxWidth);
       ctx.fillText(text, x, y, maxWidth);
-      return ctx.measureText(text).width;
+      return;
     }
     const chars = Array.from(text);
     const widths = chars.map((c) => ctx.measureText(c).width);
@@ -362,138 +306,192 @@
       curX += (widths[idx] + spacing) * scale;
     });
     ctx.restore();
-    return Math.min(totalW, maxWidth);
   }
 
-  function renderCanvas(forceHideGuide = false) {
-    const ctx = designCtx;
-    const product = state.product;
-    const sideKey = activeSideKey();
-    const s = state.sides[sideKey];
-    const bg = STUDIO_BACKGROUNDS[state.studioBg] || STUDIO_BACKGROUNDS.cream;
-    const area = printAreaMetrics(product, sideKey);
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
-    ctx.clearRect(0, 0, 900, 760);
+  function setPositionLimits(id, min, max, value) {
+    const input = byId(id);
+    input.min = Math.round(min);
+    input.max = Math.round(max);
+    input.disabled = input.min === input.max;
+    input.value = value;
+    const pos = Number(input.value);
+    byId(id + "Value").textContent = id.endsWith("X")
+      ? (pos === 0 ? "Tengah" : pos > 0 ? "+" + pos : String(pos))
+      : (pos < 49 ? "Atas" : pos > 51 ? "Bawah" : "Tengah");
+  }
+
+  function drawDesign(ctx, area, s, img, guide) {
+    const format = value => s.textUppercase ? value.trim().toUpperCase() : value.trim();
+    const main = format(s.text);
+    const sub = format(s.subText);
+    const hasText = main || sub;
+    const linked = img && hasText && s.textPos !== "free";
+    const above = s.textPos === "above";
+    const width = area.w - 12;
+    const height = area.h - 12;
+    const lineHeight = (main ? 1.1 : 0) + (sub ? 0.56 : 0);
+    const spacing = Number(s.textSpacing);
+    const maxW = width - 8;
+    // Fit short labels proportionally before compressing very long lines.
+    ctx.font = `900 ${s.textSize}px ${s.font}`;
+    const labelWidth = ctx.measureText(main).width + spacing * Math.max(0, main.length - 1);
+    const fitSize = s.textSize * Math.min(1, maxW / (labelWidth || 1));
+    const size = Math.min(Math.max(14, fitSize), height * (linked ? 0.44 : 1) / (lineHeight || 1));
+    const textH = size * lineHeight;
+    const reserved = linked ? textH + 5 : 0;
+    let artX = area.cx;
+    let artY = area.cy;
+    let artH = 0;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(area.cx - area.w / 2, area.cy - area.h / 2, area.w, area.h);
+    ctx.clip();
+    if (img) {
+      // Fit the rotated bounds so dragging never pushes a corner off the product.
+      const angle = s.artRotate * Math.PI / 180;
+      const cos = Math.abs(Math.cos(angle));
+      const sin = Math.abs(Math.sin(angle));
+      const rotatedW = img.width * cos + img.height * sin;
+      const rotatedH = img.height * cos + img.width * sin;
+      const ratio = Math.min(
+        width * 0.78 / img.width * s.scale / 100,
+        height * 0.62 / img.height * s.scale / 100,
+        width / rotatedW, (height - reserved) / rotatedH
+      );
+      const artW = rotatedW * ratio;
+      artH = rotatedH * ratio;
+      const roomX = (width - artW) / 2;
+      const roomY = (height - artH) / 2;
+      const top = -roomY + (above ? reserved : 0);
+      const bottom = roomY - (above ? 0 : reserved);
+      artX += clamp(s.artX, -roomX, roomX);
+      artY += clamp((s.artY - 50) * area.h / 100, top, bottom);
+      setPositionLimits("designArtX", -roomX, roomX, s.artX);
+      setPositionLimits("designY", 50 + top * 100 / area.h, 50 + bottom * 100 / area.h, s.artY);
+      ctx.save();
+      ctx.globalAlpha = s.artOpacity / 100;
+      ctx.translate(artX, artY);
+      ctx.rotate(angle);
+      const w = img.width * ratio;
+      const h = img.height * ratio;
+      ctx.drawImage(img, -w / 2, -h / 2, w, h);
+      ctx.restore();
+      lastArtBox = { cx: artX, cy: artY, w, h, angle };
+    } else {
+      setPositionLimits("designArtX", -width / 2, width / 2, s.artX);
+      setPositionLimits("designY", 0, 100, s.artY);
+    }
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    if (hasText) {
+      const mainFont = `900 ${size}px ${s.font}`;
+      const subFont = `700 ${size * 0.48}px ${s.font}`;
+      ctx.font = mainFont;
+      const mainW = ctx.measureText(main).width + spacing * Math.max(0, main.length - 1);
+      ctx.font = subFont;
+      const subW = ctx.measureText(sub).width + spacing * 0.6 * Math.max(0, sub.length - 1);
+      const textW = Math.min(maxW, Math.max(mainW, subW));
+      const roomX = (maxW - textW) / 2;
+      const roomY = (height - textH) / 2;
+      setPositionLimits("designTextX", -roomX, roomX, s.textX);
+      setPositionLimits("designTextY", 50 - roomY * 100 / area.h, 50 + roomY * 100 / area.h, s.textY);
+      const tx = area.cx + clamp(linked ? artX - area.cx : s.textX, -roomX, roomX);
+      const ty = linked
+        ? artY + (above ? -1 : 1) * ((artH + textH) / 2 + 5)
+        : area.cy + clamp((s.textY - 50) * area.h / 100, -roomY, roomY);
+      ctx.fillStyle = s.textColor;
+      ctx.strokeStyle = "#00000055";
+      if (s.textOutline) {
+        ctx.shadowColor = "#00000038";
+        ctx.shadowBlur = 3;
+        ctx.shadowOffsetY = 1;
+      }
+      if (main) {
+        ctx.font = mainFont;
+        ctx.lineWidth = size * 0.1;
+        drawSpacedText(ctx, main, tx, ty - (sub ? size * 0.28 : 0), spacing, maxW, s.textOutline);
+      }
+      if (sub) {
+        ctx.font = subFont;
+        ctx.lineWidth = size * 0.06;
+        drawSpacedText(ctx, sub, tx, ty + (main ? size * 0.55 : 0), spacing * 0.6, maxW, s.textOutline);
+      }
+      lastTextBox = { cx: tx, cy: ty, w: textW, h: textH, angle: 0 };
+    } else {
+      setPositionLimits("designTextX", -width / 2, width / 2, s.textX);
+      setPositionLimits("designTextY", 0, 100, s.textY);
+      if (!img && guide) {
+        ctx.fillStyle = guide;
+        ctx.font = "bold 20px Arial, sans-serif";
+        ctx.fillText("Area cetak", area.cx, area.cy, width);
+      }
+    }
+    ctx.restore();
+  }
+
+  function renderCanvas(exporting = false) {
+    const ctx = designCtx;
+    const sideKey = activeSideKey();
+    const model = mockups[state.product]?.[sideKey];
+    const area = printArea();
+    const bg = STUDIO_BACKGROUNDS[state.studioBg] || STUDIO_BACKGROUNDS.cream;
+    lastArtBox = lastTextBox = null;
     ctx.fillStyle = bg.fill;
     ctx.fillRect(0, 0, 900, 760);
 
+    const pending = model && !model.photo;
+    const restoring = activeSide().image && !loadedImages[sideKey];
+    byId("downloadDesign").disabled = byId("useDesign").disabled = Boolean(pending || restoring);
+    if (pending) {
+      if (!model.loading) loadPhoto(model);
+      ctx.save();
+      ctx.fillStyle = state.studioBg === "dark" ? "#fff" : "#19313e";
+      ctx.font = "bold 24px Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(model.failed ? "Foto produk gagal dimuat. Muat ulang halaman." : "Memuat foto produk…", 450, 380);
+      ctx.restore();
+      return;
+    }
+
+    ctx.save();
+    viewScale = zoomed && !exporting ? Math.min(710 / area.w, 590 / area.h) : 1;
+    if (viewScale !== 1) {
+      ctx.translate(450, 380);
+      ctx.scale(viewScale, viewScale);
+      ctx.translate(-area.cx, -area.cy);
+    }
     ctx.fillStyle = bg.ring;
     ctx.beginPath();
     ctx.arc(450, 350, 285, 0, Math.PI * 2);
     ctx.fill();
-
     ctx.fillStyle = bg.inner;
     ctx.beginPath();
     ctx.arc(450, 350, 235, 0, Math.PI * 2);
     ctx.fill();
-
     ctx.fillStyle = bg.shadow;
     ctx.beginPath();
-    ctx.ellipse(450, 660, 230, 24, 0, 0, Math.PI * 2);
+    const [x, y, radius] = model?.shadow || [450, 660, 230];
+    ctx.ellipse(x, y, radius, 20, 0, 0, Math.PI * 2);
     ctx.fill();
+    drawMerchBase(model, sideKey);
 
-    drawMerchBase(product, state.color, sideKey);
-
-    if (state.showGuide && !forceHideGuide) {
-      ctx.save();
-      ctx.strokeStyle = bg.guide;
-      ctx.lineWidth = 2.5;
-      ctx.setLineDash([8, 8]);
-      roundedRect(ctx, area.cx - area.w / 2, area.cy - area.h / 2, area.w, area.h, 12);
+    let guide;
+    if (state.showGuide && !exporting) {
+      const [r, g, b] = state.color.slice(1).match(/../g).map(hex => parseInt(hex, 16));
+      guide = r * 0.3 + g * 0.59 + b * 0.11 > 150 ? "#19313ead" : "#ffffffc9";
+      ctx.strokeStyle = guide;
+      ctx.lineWidth = 2 / viewScale;
+      ctx.setLineDash([8 / viewScale, 6 / viewScale]);
+      roundedRect(ctx, area.cx - area.w / 2, area.cy - area.h / 2, area.w, area.h, 6);
       ctx.stroke();
-      ctx.restore();
+      ctx.setLineDash([]);
     }
-
-    const scale = Number(s.scale) / 100;
-    const artCenterX = area.cx + Number(s.artX);
-    const artCenterY = area.cy + ((Number(s.artY) - 50) / 50) * (area.h * 0.45);
-    const maxArtW = area.w * 0.78 * scale;
-    const maxArtH = area.h * 0.62 * scale;
-    const img = loadedImages[sideKey];
-
-    lastArtBox = null;
-    if (img) {
-      const ratio = Math.min(maxArtW / img.width, maxArtH / img.height);
-      const w = img.width * ratio;
-      const h = img.height * ratio;
-      ctx.save();
-      ctx.globalAlpha = Math.max(0.2, Math.min(1, Number(s.artOpacity) / 100));
-      ctx.translate(artCenterX, artCenterY);
-      ctx.rotate((Number(s.artRotate) * Math.PI) / 180);
-      ctx.drawImage(img, -w / 2, -h / 2, w, h);
-      ctx.restore();
-      lastArtBox = { x: artCenterX - w / 2, y: artCenterY - h / 2, w, h };
-    }
-
-    const rawMain = (s.text || "").trim();
-    const rawSub = (s.subText || "").trim();
-    const mainText = s.textUppercase ? rawMain.toUpperCase() : rawMain;
-    const subText = s.textUppercase ? rawSub.toUpperCase() : rawSub;
-
-    if (!img && !mainText && !subText) {
-      ctx.save();
-      ctx.fillStyle = "#ffffffd9";
-      ctx.font = "900 32px Arial, sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.shadowColor = "#00000030";
-      ctx.shadowBlur = 4;
-      ctx.fillText("YOUR DESIGN", area.cx, area.cy, area.w * 0.9);
-      ctx.restore();
-    }
-
-    lastTextBox = null;
-    if (mainText || subText) {
-      ctx.save();
-      const maxTextW = product === "Tumbler Custom" ? 140 : area.w * 1.15;
-      const fontSize = Math.max(18, Math.min(64, Number(s.textSize)));
-      const subSize = Math.max(12, Math.round(fontSize * 0.48));
-      const spacing = Number(s.textSpacing) || 0;
-
-      let tx = area.cx;
-      let ty = area.cy;
-
-      if (s.textPos === "free") {
-        tx = area.cx + Number(s.textX);
-        ty = area.cy + ((Number(s.textY) - 50) / 50) * (area.h * 0.52);
-      } else if (s.textPos === "above") {
-        tx = artCenterX + Number(s.textX);
-        const offset = img ? (lastArtBox.h / 2 + fontSize * 0.85) : 0;
-        ty = artCenterY - offset;
-      } else {
-        // below
-        tx = artCenterX + Number(s.textX);
-        const offset = img ? (lastArtBox.h / 2 + fontSize * 0.85) : 0;
-        ty = artCenterY + offset;
-      }
-
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = s.textColor;
-      ctx.strokeStyle = "#00000033";
-      ctx.lineWidth = Math.max(3, fontSize * 0.12);
-      ctx.shadowColor = "#00000038";
-      ctx.shadowBlur = 4;
-      ctx.shadowOffsetY = 2;
-
-      let measuredW = 0;
-      if (mainText) {
-        ctx.font = `900 ${fontSize}px ${s.font}`;
-        measuredW = drawSpacedText(ctx, mainText, tx, ty, spacing, maxTextW, s.textOutline);
-      }
-      if (subText) {
-        const subY = mainText ? ty + fontSize * 0.82 : ty;
-        ctx.font = `700 ${subSize}px ${s.font}`;
-        ctx.lineWidth = Math.max(2, subSize * 0.12);
-        const subW = drawSpacedText(ctx, subText, tx, subY, Math.max(0, spacing * 0.6), maxTextW, s.textOutline);
-        measuredW = Math.max(measuredW, subW);
-      }
-
-      const boxH = (mainText ? fontSize : 0) + (subText ? subSize * 1.2 : 0) + 14;
-      const boxW = Math.max(90, Math.min(maxTextW, measuredW || 120)) + 20;
-      lastTextBox = { x: tx - boxW / 2, y: ty - fontSize * 0.55, w: boxW, h: boxH };
-      ctx.restore();
-    }
+    drawDesign(ctx, area, activeSide(), loadedImages[sideKey], guide);
+    ctx.restore();
   }
 
   function renderGeneralPalette() {
@@ -558,13 +556,9 @@
     byId("designTextUppercase").checked = s.textUppercase;
     byId("designTextOutline").checked = s.textOutline;
     byId("designTextPos").value = s.textPos;
-    byId("designTextX").value = s.textX;
-    byId("designTextY").value = s.textY;
     byId("freeTextControls").hidden = s.textPos !== "free";
 
     byId("designScale").value = s.scale;
-    byId("designArtX").value = s.artX;
-    byId("designY").value = s.artY;
     byId("designArtRotate").value = s.artRotate;
     byId("designArtOpacity").value = s.artOpacity;
     byId("hapus-artwork").hidden = !s.image;
@@ -583,14 +577,10 @@
 
     // Output labels
     byId("designScaleValue").textContent = s.scale + "%";
-    byId("designArtXValue").textContent = s.artX === 0 ? "Tengah" : (s.artX > 0 ? `+${s.artX}` : `${s.artX}`);
-    byId("designYValue").textContent = s.artY < 43 ? "Atas" : s.artY > 57 ? "Bawah" : "Tengah";
     byId("designArtRotateValue").textContent = s.artRotate + "°";
     byId("designArtOpacityValue").textContent = s.artOpacity + "%";
     byId("designTextSizeValue").textContent = s.textSize + "px";
     byId("designTextSpacingValue").textContent = s.textSpacing + "px";
-    byId("designTextXValue").textContent = s.textX === 0 ? "Tengah" : (s.textX > 0 ? `+${s.textX}` : `${s.textX}`);
-    byId("designTextYValue").textContent = s.textY < 43 ? "Atas" : s.textY > 57 ? "Bawah" : "Tengah";
 
     const sideLabel = hasBack ? ` · Sisi ${sideKey === "back" ? "Belakang" : "Depan"}` : "";
     byId("designProductLabel").textContent = state.product + sideLabel;
@@ -631,6 +621,7 @@
     const elements = [];
     if (s.image) elements.push("Artwork");
     if (s.text.trim()) elements.push(`"${s.text.trim()}"`);
+    if (s.subText.trim()) elements.push(`"${s.subText.trim()}"`);
     byId("specElements").textContent = elements.length ? elements.join(" + ") : "Belum ada elemen";
   }
 
@@ -649,6 +640,7 @@
     }
     const img = new Image();
     img.onload = () => {
+      if (state.sides[sideKey].image !== dataUrl) return;
       loadedImages[sideKey] = img;
       renderCanvas();
     };
@@ -692,7 +684,11 @@
     if (paramProduct) {
       const select = byId("designProduct");
       const valid = Array.from(select.options).some((opt) => opt.value === paramProduct);
-      if (valid) state.product = paramProduct;
+      if (valid && state.product !== paramProduct) {
+        state.product = paramProduct;
+        state.side = "front";
+        state.printMethod = defaultPrintMethod(paramProduct);
+      }
     }
 
     loadImageForSide("front", state.sides.front.image);
@@ -720,24 +716,41 @@
     });
   });
 
-  // Product pills & dropdown
-  document.querySelectorAll("[data-product-pill]").forEach((pill) => {
-    pill.addEventListener("click", () => {
-      state.product = pill.dataset.productPill;
-      redrawAll();
-    });
+  function setZoom(enabled) {
+    zoomed = enabled;
+    const button = byId("zoomPrintArea");
+    button.setAttribute("aria-pressed", String(enabled));
+    button.textContent = enabled ? "Lihat produk utuh" : "Perbesar area cetak";
+  }
+
+  byId("zoomPrintArea").addEventListener("click", () => {
+    setZoom(!zoomed);
+    renderCanvas();
   });
 
-  byId("designProduct").addEventListener("change", (e) => {
-    state.product = e.target.value;
+  function defaultPrintMethod(product) {
+    return product === "Mug Custom" || product === "Tumbler Custom" ? "Sublimasi / UV Print" : "DTF Full Color";
+  }
+
+  function selectProduct(product) {
+    if (state.product !== product) {
+      setZoom(false);
+      state.side = "front";
+      state.printMethod = defaultPrintMethod(product);
+      state.product = product;
+    }
     redrawAll();
+  }
+
+  document.querySelectorAll("[data-product-pill]").forEach((pill) => {
+    pill.addEventListener("click", () => selectProduct(pill.dataset.productPill));
   });
+  byId("designProduct").addEventListener("change", e => selectProduct(e.target.value));
 
   byId("designColor").addEventListener("input", (e) => {
     state.color = e.target.value;
     // Also sync state.product in case koleksiKaos.openStudio updated DOM directly
-    state.product = byId("designProduct").value;
-    redrawAll();
+    selectProduct(byId("designProduct").value);
   });
 
   // Side toggle (Depan / Belakang)
@@ -812,7 +825,7 @@
   byId("centerArtwork").addEventListener("click", () => {
     const s = activeSide();
     s.artX = 0;
-    s.artY = 48;
+    s.artY = 50;
     s.artRotate = 0;
     redrawAll();
     showToast("Posisi artwork dipusatkan");
@@ -821,7 +834,7 @@
   byId("centerText").addEventListener("click", () => {
     const s = activeSide();
     s.textX = 0;
-    s.textY = 58;
+    s.textY = 50;
     redrawAll();
     showToast("Posisi teks dipusatkan");
   });
@@ -837,11 +850,11 @@
       showToast("Ukuran gambar maksimal 5 MB");
       return;
     }
+    const sideKey = activeSideKey();
     const reader = new FileReader();
     reader.onload = (event) => {
       const img = new Image();
       img.onload = () => {
-        const sideKey = activeSideKey();
         loadedImages[sideKey] = img;
         state.sides[sideKey].image = event.target.result;
         redrawAll();
@@ -858,8 +871,7 @@
     if (file) handleArtworkFile(file);
   });
 
-  const uploadZone = byId("studioUploadZone");
-  if (uploadZone) {
+  for (const uploadZone of [byId("studioUploadZone"), designCanvas.parentElement]) {
     ["dragenter", "dragover"].forEach((evt) => {
       uploadZone.addEventListener(evt, (e) => {
         e.preventDefault();
@@ -887,71 +899,63 @@
     showToast("Artwork dihapus");
   });
 
-  // Canvas direct drag-to-position interaction
   function canvasCoords(e) {
     const rect = designCanvas.getBoundingClientRect();
-    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-    return {
-      x: ((clientX - rect.left) / rect.width) * designCanvas.width,
-      y: ((clientY - rect.top) / rect.height) * designCanvas.height
-    };
+    const point = e.touches ? e.touches[0] : e;
+    const x = ((point.clientX - rect.left) / rect.width) * designCanvas.width;
+    const y = ((point.clientY - rect.top) / rect.height) * designCanvas.height;
+    if (viewScale === 1) return { x, y };
+    const area = printArea();
+    return { x: area.cx + (x - 450) / viewScale, y: area.cy + (y - 380) / viewScale };
   }
 
   function hitBox(pt, box) {
-    return box && pt.x >= box.x && pt.x <= box.x + box.w && pt.y >= box.y && pt.y <= box.y + box.h;
+    if (!box) return false;
+    const dx = pt.x - box.cx;
+    const dy = pt.y - box.cy;
+    const cos = Math.cos(box.angle);
+    const sin = Math.sin(box.angle);
+    const padding = 6 / viewScale;
+    return Math.abs(dx * cos + dy * sin) <= box.w / 2 + padding &&
+      Math.abs(dy * cos - dx * sin) <= box.h / 2 + padding;
   }
 
   function startDrag(e) {
     const pt = canvasCoords(e);
-    const s = activeSide();
-    if (hitBox(pt, lastTextBox) && s.textPos === "free") {
-      dragTarget = "text";
-      dragStart = { pt, origX: s.textX, origY: s.textY };
-    } else if (hitBox(pt, lastArtBox)) {
-      dragTarget = "art";
-      dragStart = { pt, origX: s.artX, origY: s.artY };
-    } else if (hitBox(pt, lastTextBox)) {
-      dragTarget = "text";
-      s.textPos = "free";
-      dragStart = { pt, origX: s.textX, origY: s.textY };
-    } else {
-      return;
-    }
+    const text = hitBox(pt, lastTextBox);
+    if (!text && !hitBox(pt, lastArtBox)) return;
+    dragStart = { pt, text, box: text ? lastTextBox : lastArtBox };
     designCanvas.style.cursor = "grabbing";
     if (e.cancelable) e.preventDefault();
   }
 
   function moveDrag(e) {
+    if (!dragStart && e.target !== designCanvas) return;
     const pt = canvasCoords(e);
-    if (!dragTarget) {
+    if (!dragStart) {
       designCanvas.style.cursor =
         hitBox(pt, lastArtBox) || hitBox(pt, lastTextBox) ? "grab" : "default";
       return;
     }
-    const dx = pt.x - dragStart.pt.x;
-    const dy = pt.y - dragStart.pt.y;
-    const area = printAreaMetrics(state.product, activeSideKey());
+    const { box, text } = dragStart;
+    const area = printArea();
     const s = activeSide();
-
-    if (dragTarget === "art") {
-      s.artX = Math.max(-100, Math.min(100, Math.round(dragStart.origX + dx)));
-      const yDelta = (dy / (area.h * 0.45)) * 50;
-      s.artY = Math.max(25, Math.min(75, Math.round(dragStart.origY + yDelta)));
-    } else if (dragTarget === "text") {
-      s.textX = Math.max(-120, Math.min(120, Math.round(dragStart.origX + dx)));
-      const yDelta = (dy / (area.h * 0.52)) * 50;
-      s.textY = Math.max(20, Math.min(82, Math.round(dragStart.origY + yDelta)));
-    }
-    redrawAll();
+    const x = box.cx - area.cx + pt.x - dragStart.pt.x;
+    const y = box.cy - area.cy + pt.y - dragStart.pt.y;
+    if (text) s.textPos = "free";
+    const prefix = text ? "text" : "art";
+    s[prefix + "X"] = clamp(Math.round(x), -160, 160);
+    s[prefix + "Y"] = clamp(Math.round(50 + y * 100 / area.h), 0, 100);
+    renderCanvas();
     if (e.cancelable) e.preventDefault();
   }
 
   function endDrag() {
-    if (!dragTarget) return;
-    dragTarget = null;
+    if (!dragStart) return;
     dragStart = null;
     designCanvas.style.cursor = "grab";
+    syncUI();
+    saveState();
   }
 
   designCanvas.addEventListener("mousedown", startDrag);
@@ -960,16 +964,19 @@
   designCanvas.addEventListener("touchstart", startDrag, { passive: false });
   window.addEventListener("touchmove", moveDrag, { passive: false });
   window.addEventListener("touchend", endDrag);
+  window.addEventListener("touchcancel", endDrag);
+  window.addEventListener("blur", endDrag);
 
   // Reset, Download, Use Design
   byId("resetDesign").addEventListener("click", () => {
+    setZoom(false);
     state = {
-      product: "Kaos Custom",
+      product: state.product,
       color: "#1d708f",
       side: "front",
       studioBg: "cream",
       showGuide: true,
-      printMethod: "DTF Full Color",
+      printMethod: defaultPrintMethod(state.product),
       sides: {
         front: defaultSideState(),
         back: defaultSideState()
@@ -1020,9 +1027,11 @@
     const f = state.sides.front;
     const b = state.sides.back;
     const notesParts = [`Metode cetak: ${state.printMethod}`];
-    if (f.text.trim()) notesParts.push(`Teks depan: "${f.text.trim()}"`);
-    if (supportsBackSide(state.product) && (b.text.trim() || b.image)) {
-      notesParts.push(`Desain belakang: ${b.text.trim() ? `"${b.text.trim()}"` : "Artwork terpasang"}`);
+    const frontText = [f.text.trim(), f.subText.trim()].filter(Boolean).join(" / ");
+    const backText = [b.text.trim(), b.subText.trim()].filter(Boolean).join(" / ");
+    if (frontText) notesParts.push(`Teks depan: "${frontText}"`);
+    if (supportsBackSide(state.product) && (backText || b.image)) {
+      notesParts.push(`Desain belakang: ${backText ? `"${backText}"` : "Artwork terpasang"}`);
     }
 
     openOrder(state.product, {

@@ -22,6 +22,8 @@
   <meta property="og:image" content="assets/merchora-logo-concept.png" />
 
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="preload" href="assets/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/client.css">
 </head>
 
 <body>
@@ -39,7 +41,7 @@
       </nav>
       <div class="nav-actions">
         <button class="btn btn-primary" onclick="openOrder()">Mulai Pesan <span>↗</span></button>
-        <button class="menu-btn" id="menuBtn" aria-label="Buka menu">☰</button>
+        <button class="menu-btn" id="menuBtn" aria-controls="navlinks" aria-expanded="false" aria-label="Buka menu">☰</button>
       </div>
     </div>
   </header>
@@ -49,28 +51,35 @@
       <div class="container hero-grid">
         <div>
           <div class="eyebrow">CUSTOM MERCHANDISE STUDIO</div>
-          <h1>MAKE IT <span>YOURS.</span></h1>
+          <h1>MAKE IT <span>YOURS.<svg class="swash" viewBox="0 0 350 24" aria-hidden="true">
+              <path d="M6 19 Q133 -3 342 11" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" pathLength="1"/>
+            </svg></span></h1>
           <p class="hero-copy">Ubah ide dan identitas komunitasmu menjadi merchandise custom. Pilih produk, kirim
             desain, lalu biarkan kami membantu prosesnya.</p>
           <div class="hero-buttons">
             <a class="btn btn-primary" href="#catalog">Jelajahi Produk <span>↗</span></a>
-            <a class="btn btn-outline" href="#how">Cara Pemesanan</a>
-            <a class="btn btn-dark" href="studio.html">Coba Studio Desain ↗</a>
+            <a class="btn btn-dark" href="studio.html">Coba Studio Desain <span>↗</span></a>
+            <a class="how-link" href="#how">Cara pesan ↓</a>
           </div>
           <div class="hero-note"><span><b class="check">✓</b> Desain custom</span><span><b class="check">✓</b> Mockup
-              sebelum produksi</span><span><b class="check">✓</b> Tracking pesanan</span></div>
+              sebelum produksi</span><button class="track-link" onclick="openTracking()"><b class="check">✓</b> Lacak pesanan</button></div>
         </div>
-        <div class="hero-art" aria-label="Contoh produk merchandise">
-          <div class="art-card art-main"><img
-              src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=85"
-              alt="Kaos merchandise custom"></div>
-          <div class="art-card art-small"><img
-              src="https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=600&q=85"
-              alt="Tote bag"></div>
-          <div class="art-card art-bottom"><img
-              src="https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=600&q=85"
-              alt="Tumbler"></div>
-          <div class="art-sticker">MAKE<br>YOUR<br>MERCH!</div>
+        <div class="hero-art" role="group" aria-label="Pilih produk untuk membuka Studio Desain">
+          <div class="sun" aria-hidden="true"></div>
+          <a class="art-card art-main" href="studio.html?product=Kaos+Custom" aria-label="Desain kaos">
+            <img fetchpriority="high" src="assets/catalog/kaos.webp" alt="Kaos MERCHORA">
+          </a>
+          <a class="art-card art-bag" href="studio.html?product=Tote+Bag+Custom" aria-label="Desain tote bag">
+            <img src="assets/catalog/tote.webp" alt="Tote bag">
+          </a>
+          <a class="art-card art-bottle" href="studio.html?product=Tumbler+Custom" aria-label="Desain tumbler">
+            <img src="assets/catalog/tumbler.webp" alt="Tumbler">
+          </a>
+          <a class="art-sticker" href="studio.html" aria-label="Buka Studio Desain">MAKE<br>YOUR<br>MERCH!</a>
+          <svg class="accents" viewBox="0 0 540 460" aria-hidden="true">
+            <path d="M56 50Q59 79 84 82Q59 85 56 114Q53 85 28 82Q53 79 56 50 M95 32Q97 48 111 50Q97 52 95 68Q93 52 79 50Q93 48 95 32" fill="currentColor"/>
+            <path d="M240 429Q247 411 254 425T268 426T282 426T297 425T312 425T327 424" fill="none" stroke="#bb292d" stroke-width="5" stroke-linecap="round"/>
+          </svg>
         </div>
       </div>
     </section>
@@ -99,9 +108,7 @@
         </div>
         <div class="product-grid" id="productGrid">
           <article class="product-card" data-category="apparel" data-product="Kaos Custom">
-            <div class="product-image"><img
-                src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=700&q=80"
-                alt="Kaos custom"><span class="tag">Best choice</span></div>
+            <div class="product-image photo-kaos"><img loading="lazy" decoding="async" src="assets/catalog/kaos.webp" alt="Kaos custom"><span class="tag">Best choice</span></div>
             <div class="product-info">
               <h3>Kaos Custom</h3>
               <p>Kaos dengan desain dan identitas pilihanmu.</p>
@@ -110,9 +117,7 @@
             </div>
           </article>
           <article class="product-card" data-category="apparel" data-product="Hoodie Custom">
-            <div class="product-image"><img
-                src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=700&q=80"
-                alt="Hoodie custom"></div>
+            <div class="product-image photo-hoodie"><img loading="lazy" decoding="async" src="assets/catalog/hoodie.webp" alt="Hoodie custom"></div>
             <div class="product-info">
               <h3>Hoodie Custom</h3>
               <p>Merchandise apparel untuk komunitas dan event.</p>
@@ -121,9 +126,7 @@
             </div>
           </article>
           <article class="product-card" data-category="drinkware" data-product="Tumbler Custom">
-            <div class="product-image"><img
-                src="https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=700&q=80"
-                alt="Tumbler custom"></div>
+            <div class="product-image photo-tumbler"><img loading="lazy" decoding="async" src="assets/catalog/tumbler.webp" alt="Tumbler custom"></div>
             <div class="product-info">
               <h3>Tumbler Custom</h3>
               <p>Botol minum custom untuk hadiah dan kebutuhan acara.</p>
@@ -132,9 +135,7 @@
             </div>
           </article>
           <article class="product-card" data-category="drinkware" data-product="Mug Custom">
-            <div class="product-image"><img
-                src="https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=700&q=80"
-                alt="Mug custom"></div>
+            <div class="product-image photo-mug"><img loading="lazy" decoding="async" src="assets/catalog/mug.webp" alt="Mug custom"></div>
             <div class="product-info">
               <h3>Mug Custom</h3>
               <p>Mug dengan logo, ilustrasi, atau pesan personal.</p>
@@ -143,9 +144,7 @@
             </div>
           </article>
           <article class="product-card" data-category="bags" data-product="Tote Bag Custom">
-            <div class="product-image"><img
-                src="https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=700&q=80"
-                alt="Tote bag custom"></div>
+            <div class="product-image photo-tote"><img loading="lazy" decoding="async" src="assets/catalog/tote.webp" alt="Tote bag custom"></div>
             <div class="product-info">
               <h3>Tote Bag Custom</h3>
               <p>Tas kain untuk merchandise, seminar, dan komunitas.</p>
@@ -154,35 +153,29 @@
             </div>
           </article>
           <article class="product-card" data-category="accessories" data-product="Stiker Custom">
-            <div class="product-image"><img
-                src="https://images.unsplash.com/photo-1557683316-973673baf926?auto=format&fit=crop&w=700&q=80"
-                alt="Stiker custom"></div>
+            <div class="product-image photo-stickers"><div class="sticker-set" aria-hidden="true"><span class="brand-mark"></span><b>YOUR<br>MERCH!</b><strong>MERCHORA</strong></div></div>
             <div class="product-info">
               <h3>Stiker Custom</h3>
               <p>Stiker dengan bentuk dan visual sesuai identitas brand.</p>
-              <div class="product-foot"><span class="price-note">Harga by quotation</span><button class="text-btn"
+              <div class="product-foot"><span class="price-note">Minta harga</span><button class="text-btn"
                   onclick="openOrder('Stiker Custom')">Pesan ↗</button></div>
             </div>
           </article>
           <article class="product-card" data-category="accessories" data-product="Pin & Gantungan Kunci">
-            <div class="product-image"><img
-                src="https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=700&q=80"
-                alt="Aksesori custom"></div>
+            <div class="product-image photo-keychain"><img loading="lazy" decoding="async" src="assets/catalog/keychain.webp" alt="Aksesori custom"></div>
             <div class="product-info">
               <h3>Pin & Gantungan Kunci</h3>
               <p>Aksesori kecil untuk suvenir dan identitas komunitas.</p>
-              <div class="product-foot"><span class="price-note">Harga by quotation</span><button class="text-btn"
+              <div class="product-foot"><span class="price-note">Minta harga</span><button class="text-btn"
                   onclick="openOrder('Pin & Gantungan Kunci')">Pesan ↗</button></div>
             </div>
           </article>
           <article class="product-card" data-category="accessories" data-product="Lanyard & ID Card">
-            <div class="product-image"><img
-                src="https://images.unsplash.com/photo-1586281380349-632531db7ed4?auto=format&fit=crop&w=700&q=80"
-                alt="Lanyard dan ID card"></div>
+            <div class="product-image photo-lanyard"><div class="id-card" aria-hidden="true"><span class="brand-mark"></span><b>CREW</b><small>MERCHORA</small></div></div>
             <div class="product-info">
               <h3>Lanyard & ID Card</h3>
               <p>Perlengkapan panitia, seminar, dan kegiatan organisasi.</p>
-              <div class="product-foot"><span class="price-note">Harga by quotation</span><button class="text-btn"
+              <div class="product-foot"><span class="price-note">Minta harga</span><button class="text-btn"
                   onclick="openOrder('Lanyard & ID Card')">Pesan ↗</button></div>
             </div>
           </article>
@@ -261,8 +254,7 @@
 
     <section id="about">
       <div class="container feature-grid">
-        <div class="feature-image"><img
-            src="https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=1000&q=85"
+        <div class="feature-image"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=1000&q=75"
             alt="Koleksi apparel dan merchandise"></div>
         <div class="feature-copy">
           <div class="kicker">WHY MERCHORA</div>
@@ -293,12 +285,11 @@
             prototype merupakan ilustrasi visual.</p>
         </div>
         <div class="portfolio-grid">
-          <img class="wide"
-            src="https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=900&q=85"
+          <img class="wide" loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=900&q=75"
             alt="Inspirasi apparel">
-          <img src="https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=700&q=85"
+          <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=700&q=75"
             alt="Inspirasi tote bag">
-          <img src="https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=700&q=85"
+          <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=700&q=75"
             alt="Inspirasi tumbler">
         </div>
         <div class="portfolio-caption">*Gambar hanya sebagai referensi gaya produk. Hasil produksi mengikuti spesifikasi
@@ -336,7 +327,7 @@
         <div>
           <h4>Contact</h4><a href="#"
             onclick="showToast('Tambahkan nomor WhatsApp bisnis di bagian konfigurasi.');return false">WhatsApp</a><a
-            href="mailto:hello@merchora.example">Email</a><a href="#" onclick="openAdmin();return false">Admin Demo</a>
+            href="mailto:hello@merchora.example">Email</a><a href="admin.html" class="admin-link">Admin</a>
         </div>
       </div>
       <div class="copyright"><span>© 2026 MERCHORA. Prototype website.</span><span>Designed for your ideas.</span></div>
@@ -354,13 +345,12 @@
       </div>
       <div class="modal-body">
         <div id="orderFormWrap">
-          <div class="notice">Ini adalah prototype. Formulir akan menyimpan contoh pesanan di browser, bukan mengirim
-            pesanan sungguhan ke server.</div>
+          <div class="notice" id="orderNotice" role="status">Setelah mengirim pesanan, simpan kode untuk melacak statusnya.</div>
           <form id="orderForm">
             <div class="form-grid">
-              <div class="field"><label for="customerName">Nama lengkap *</label><input id="customerName" name="name"
+              <div class="field"><label for="customerName">Nama lengkap *</label><input id="customerName" maxlength="100" name="name"
                   required placeholder="Nama kamu"></div>
-              <div class="field"><label for="customerPhone">Nomor WhatsApp *</label><input id="customerPhone"
+              <div class="field"><label for="customerPhone">Nomor WhatsApp *</label><input id="customerPhone" type="tel" maxlength="30"
                   name="phone" required placeholder="08xxxxxxxxxx"></div>
               <div class="field"><label for="productSelect">Produk *</label><select id="productSelect" name="product"
                   required>
@@ -375,7 +365,7 @@
                   <option>Lanyard & ID Card</option>
                 </select></div>
               <div class="field"><label for="quantity">Jumlah pesanan *</label><input id="quantity" name="quantity"
-                  type="number" min="1" value="20" required></div>
+                  type="number" min="1" max="1000000" value="20" required></div>
               <div class="field"><label for="color">Warna produk</label><input id="color" name="color"
                   placeholder="Contoh: Hitam, putih"></div>
               <div class="field"><label for="size">Ukuran / spesifikasi</label><input id="size" name="size"
@@ -383,13 +373,13 @@
               <div class="field full"><label for="designFile">Upload desain (opsional)</label>
                 <div class="file-box"><input id="designFile" name="design" type="file"
                     accept=".png,.jpg,.jpeg,.pdf,.svg">
-                  <div class="hint" id="fileName">Format: PNG, JPG, PDF, atau SVG. File hanya dicatat pada prototype
-                    ini.</div>
+                  <div class="hint" id="fileName">PNG, JPG, PDF, atau SVG · Maksimal 5 MB</div>
                 </div>
               </div>
-              <div class="field full"><label for="notes">Catatan tambahan</label><textarea id="notes" name="notes"
+              <div class="field full"><label for="notes">Catatan tambahan</label><textarea id="notes" name="notes" maxlength="3000"
                   placeholder="Tuliskan kebutuhan, tenggat acara, atau detail lain."></textarea></div>
             </div>
+            <p id="orderError" class="form-error" role="alert" hidden></p>
             <div class="modal-actions"><button type="button" class="btn btn-outline"
                 onclick="closeModal('orderOverlay')">Batal</button><button type="submit" class="btn btn-primary">Kirim
                 Permintaan ↗</button></div>
@@ -398,11 +388,10 @@
         <div class="success-state" id="orderSuccess">
           <div class="success-icon">✓</div>
           <h3>Permintaan tercatat!</h3>
-          <p class="hint">Nomor order demo kamu:</p>
-          <div class="order-code" id="generatedCode">MER-0001</div>
-          <p class="hint">Simpan nomor ini untuk mencoba fitur tracking. Jika kamu menggunakan Studio Desain, preview
-            mockup ikut dicatat pada pesanan demo. Pada website produksi, admin akan menghubungi pelanggan untuk
-            konfirmasi harga dan detail pesanan.</p><button class="btn btn-dark"
+          <p class="hint">Nomor pesanan kamu</p>
+          <div class="order-code" id="generatedCode"></div>
+          <button class="text-btn" type="button" id="copyCode">Salin kode</button>
+          <p class="hint">Simpan kode ini untuk memantau pesanan. Tim MERCHORA akan menghubungi kamu untuk konfirmasi harga dan detail produksi.</p><button class="btn btn-dark"
             onclick="closeModal('orderOverlay');openTracking(document.getElementById('generatedCode').textContent)">Lacak
             Pesanan</button>
         </div>
@@ -422,61 +411,18 @@
       <div class="modal-body">
         <form id="trackingForm">
           <div class="field"><label for="trackingCode">Nomor pesanan</label><input id="trackingCode"
-              placeholder="Contoh: MER-0001" required></div>
+              placeholder="Masukkan kode MER-…" required></div>
           <button class="btn btn-primary" type="submit">Cek Status ↗</button>
         </form>
         <div class="track-result" id="trackResult">
           <h4 id="trackOrderTitle">Order ditemukan</h4>
-          <p id="trackOrderDesc">Contoh tampilan status pesanan.</p>
+          <p id="trackOrderDesc"></p>
           <div id="trackSteps"></div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Admin Demo Modal -->
-  <div class="overlay" id="adminOverlay" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
-    <div class="modal">
-      <div class="modal-head">
-        <div>
-          <h3 id="adminTitle">Admin order desk.</h3>
-          <p>Panel demo untuk melihat pesanan yang tersimpan di browser ini.</p>
-        </div><button class="close" onclick="closeModal('adminOverlay')">×</button>
-      </div>
-      <div class="modal-body">
-        <div class="notice">Panel ini hanya simulasi frontend. Belum menggunakan login, database server, atau
-          sinkronisasi antarperangkat.</div>
-        <div class="table-wrap">
-          <table class="admin-table">
-            <thead>
-              <tr>
-                <th>Order</th>
-                <th>Pelanggan</th>
-                <th>Produk</th>
-                <th>Jumlah</th>
-                <th>Desain</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody id="adminRows"></tbody>
-          </table>
-        </div>
-        <p class="hint" id="adminEmpty">Belum ada pesanan demo. Buat pesanan melalui tombol Mulai Pesan.</p>
-      </div>
-    </div>
-  </div>
-  <!-- Design Preview Modal -->
-  <div class="overlay" id="previewOverlay" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
-    <div class="modal">
-      <div class="modal-head">
-        <div>
-          <h3 id="previewTitle">Design preview.</h3>
-          <p>Gambaran desain yang terlampir pada pesanan.</p>
-        </div><button class="close" onclick="closeModal('previewOverlay')" aria-label="Tutup">×</button>
-      </div>
-      <div class="modal-body" id="previewBody"></div>
-    </div>
-  </div>
   <div class="toast" id="toast">Tersimpan</div>
 
   <script src="js/app.js" defer></script>

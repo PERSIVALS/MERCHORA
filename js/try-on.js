@@ -289,7 +289,9 @@
       button.draggable = true;
       thumb.alt = '';
       thumb.draggable = false;
-      thumb.src = garmentSrc(item);
+      thumb.decoding = 'async';
+      thumb.addEventListener('error', () => { thumb.src = garmentSrc(item); }, { once: true });
+      thumb.src = item.dataUrl || new URL('thumbs/' + item.file, assets).href;
       button.append(thumb, document.createTextNode(item.name));
       catalog.append(button);
       button.addEventListener('dragstart', event => {

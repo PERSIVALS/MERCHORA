@@ -1,0 +1,11 @@
+DirectoryIndex index.html
+Options -Indexes
+AddType text/javascript .mjs
+AddType application/wasm .wasm
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteOptions IgnoreInherit
+    RewriteRule ^(?:server|database|\.git)(?:/|$) - [F,NC]
+    RewriteRule \.(?:sql|md|py|cmd|ps1)$ - [F,NC]
+</IfModule>

@@ -1,24 +1,18 @@
 const $ = (id) => document.getElementById(id);
-const statuses = [
-  "Pesanan diterima",
-  "Menunggu konfirmasi harga",
-  "Menunggu persetujuan desain",
-  "Menunggu DP",
-  "Dalam produksi",
-  "Quality control",
-  "Menunggu pelunasan",
-  "Dalam pengiriman",
-  "Selesai"
-];
-let orders = [];
 let pendingDesignPreview = "";
-try {
-  orders = JSON.parse(localStorage.getItem("merchora_demo_orders") || "[]");
-} catch (e) {
-  orders = [];
-}
 
 function openOrder(product = "", prefill = null) {
+  $("orderError").hidden = true;
+  if (!prefill) pendingDesignPreview = "";
+  $("orderNotice").textContent = pendingDesignPreview
+    ? "Pratinjau dari Studio Desain sudah dilampirkan."
+    : "Setelah mengirim pesanan, simpan kode untuk melacak statusnya.";
+  if (location.protocol === "file:") {
+    const link = document.createElement("a");
+    link.href = localSite + (location.pathname.endsWith("studio.html") ? "studio.html" : "");
+    link.textContent = "Buka MERCHORA di server lokal ↗";
+    $("orderNotice").replaceChildren("Untuk memesan, nyalakan Laragon. ", link);
+  }
   $("orderOverlay").classList.add("show");
   $("orderFormWrap").style.display = "block";
   $("orderSuccess").style.display = "none";
@@ -42,12 +36,6 @@ function openTracking(code = "") {
   document.body.style.overflow = "hidden";
 }
 
-function openAdmin() {
-  renderAdmin();
-  $("adminOverlay").classList.add("show");
-  document.body.style.overflow = "hidden";
-}
-
 function closeModal(id) {
   $(id).classList.remove("show");
   if (!document.querySelector(".overlay.show")) document.body.style.overflow = "";
@@ -61,170 +49,113 @@ function showToast(message) {
   setTimeout(() => toast.classList.remove("show"), 2400);
 }
 
-function persistOrders() {
-  localStorage.setItem("merchora_demo_orders", JSON.stringify(orders));
+const localSite = "http://localhost/merchora/";
+const serviceHint = "Nyalakan Apache dan MySQL di Laragon, lalu buka " + localSite + " untuk memesan dan melacak pesanan.";
+if (location.protocol === "file:") {
+  document.querySelectorAll(".admin-link").forEach(link => link.href = localSite + "admin.html");
 }
 
-function createCode() {
-  let counter = Number(localStorage.getItem("merchora_code_counter") || "0");
-  let code;
-  do {
-    counter = (counter + 1) % 1000000;
-    code = "MER-" + String(counter).padStart(4, "0");
-  } while (orders.some((o) => o.code === code));
-  localStorage.setItem("merchora_code_counter", String(counter));
-  return code;
+async function sendOrderRequest(action, data) {
+  if (location.protocol === "file:") throw new Error(serviceHint);
+  let response, result;
+  try {
+    response = await fetch("api.php?action=" + action, {
+      method: "POST", body: data, headers: { "X-Merchora": "1" }
+    });
+    result = await response.json();
+  } catch {
+    throw new Error(serviceHint);
+  }
+  if (!response.ok) throw new Error(result.error || "Permintaan gagal. Silakan coba lagi.");
+  return result;
 }
 
-if ($("orderForm")) {
-  $("orderForm").addEventListener("submit", function (e) {
-    e.preventDefault();
+$("orderForm").addEventListener("submit", async function (e) {
+  e.preventDefault();
+  const button = this.querySelector("[type=submit]");
+  if (button.disabled) return;
+  button.disabled = true;
+  $("orderError").hidden = true;
+  try {
     const fd = new FormData(this);
-    const order = {
-      code: createCode(),
-      name: fd.get("name"),
-      phone: fd.get("phone"),
-      product: fd.get("product"),
-      quantity: fd.get("quantity"),
-      color: fd.get("color"),
-      size: fd.get("size"),
-      notes: fd.get("notes"),
-      status: 0,
-      created: new Date().toLocaleDateString("id-ID"),
-      designPreview: pendingDesignPreview
-    };
-    const file = $("designFile").files[0];
-    order.fileName = file ? file.name : "";
-    orders.unshift(order);
-    persistOrders();
+    if ($("designFile").files[0]?.size > 5 * 1024 * 1024) throw new Error("Ukuran berkas maksimal 5 MB.");
+    if (pendingDesignPreview) fd.set("preview", pendingDesignPreview);
+    const order = await sendOrderRequest("create", fd);
     pendingDesignPreview = "";
     $("generatedCode").textContent = order.code;
+    $("copyCode").textContent = "Salin kode";
     $("orderFormWrap").style.display = "none";
     $("orderSuccess").style.display = "block";
     this.reset();
-    $("quantity").value = 20;
-    $("fileName").textContent =
-      "Format: PNG, JPG, PDF, atau SVG. File hanya dicatat pada prototype ini.";
-  });
-}
-
-if ($("designFile")) {
-  $("designFile").addEventListener("change", function () {
-    $("fileName").textContent = this.files[0]
-      ? "File dipilih: " + this.files[0].name
-      : "Format: PNG, JPG, PDF, atau SVG.";
-  });
-}
-
-if ($("trackingForm")) {
-  $("trackingForm").addEventListener("submit", function (e) {
-    e.preventDefault();
-    const code = $("trackingCode").value.trim().toUpperCase();
-    const order = orders.find((o) => o.code.toUpperCase() === code);
-    $("trackResult").style.display = "block";
-    if (order) {
-      $("trackOrderTitle").textContent = "Order " + order.code;
-      $("trackOrderDesc").textContent =
-        order.product + " · " + order.quantity + " pcs · " + order.name;
-      const current = Math.max(
-        0,
-        Math.min(statuses.length - 1, Number(order.status) || 0)
-      );
-      $("trackSteps").innerHTML = statuses
-        .map(
-          (s, i) =>
-            `<div class="track-line"><span class="dot ${
-              i <= current ? "" : "pending"
-            }"></span><span style="color:${
-              i <= current ? "var(--merchora-teal)" : "var(--muted)"
-            };font-weight:${i === current ? 900 : 600}">${s}${
-              i === current ? " · Status saat ini" : ""
-            }</span></div>`
-        )
-        .join("");
-    } else {
-      $("trackOrderTitle").textContent = "Nomor pesanan tidak ditemukan";
-      $("trackOrderDesc").textContent =
-        "Coba gunakan nomor pesanan yang dibuat dari formulir prototype ini.";
-      $("trackSteps").innerHTML = "";
-    }
-  });
-}
-
-function renderAdmin() {
-  if (!$("adminRows")) return;
-  $("adminRows").innerHTML = orders
-    .map(
-      (o) =>
-        `<tr><td><b>${escapeHtml(o.code)}</b><br><span style="color:#92958b">${escapeHtml(
-          o.created
-        )}</span></td><td>${escapeHtml(o.name)}</td><td>${escapeHtml(
-          o.product
-        )}</td><td>${escapeHtml(String(o.quantity))}</td><td>${
-          o.designPreview
-            ? `<button class="text-btn" data-design="${escapeHtml(o.code)}">Lihat</button>`
-            : "—"
-        }</td><td><select class="status-select" data-code="${escapeHtml(
-          o.code
-        )}">${statuses
-          .map(
-            (s, j) =>
-              `<option value="${j}" ${
-                Number(o.status) === j ? "selected" : ""
-              }>${s}</option>`
-          )
-          .join("")}</select></td></tr>`
-    )
-    .join("");
-  $("adminEmpty").style.display = orders.length ? "none" : "block";
-}
-
-if ($("adminRows")) {
-  $("adminRows").addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-design]");
-    if (btn) viewDesign(btn.dataset.design);
-  });
-  $("adminRows").addEventListener("change", (e) => {
-    const sel = e.target.closest("[data-code]");
-    if (sel) updateStatus(sel.dataset.code, sel.value);
-  });
-}
-
-function updateStatus(code, value) {
-  const order = orders.find((o) => o.code === code);
-  if (order) {
-    order.status = Number(value);
-    persistOrders();
-    showToast("Status pesanan diperbarui");
+    $("fileName").textContent = "PNG, JPG, PDF, atau SVG · Maksimal 5 MB";
+  } catch (error) {
+    $("orderError").textContent = error.message;
+    $("orderError").hidden = false;
+  } finally {
+    button.disabled = false;
   }
-}
+});
 
-function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, (ch) =>
-    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch])
-  );
-}
-
-function viewDesign(code) {
-  const order = orders.find((o) => o.code === code);
-  if (!order || !order.designPreview) {
-    showToast("Preview desain tidak tersedia");
-    return;
+$("copyCode").addEventListener("click", async function () {
+  try {
+    await navigator.clipboard.writeText($("generatedCode").textContent);
+    this.textContent = "Kode disalin ✓";
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents($("generatedCode"));
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    this.textContent = "Pilih Salin pada perangkat";
   }
-  $("previewTitle").textContent = "Design preview · " + order.code;
-  $("previewBody").innerHTML = `<div style="text-align:center"><img src="${escapeHtml(
-    order.designPreview
-  )}" alt="Preview desain ${escapeHtml(
-    order.code
-  )}" style="display:block;max-width:min(900px,100%);height:auto;margin:0 auto;border-radius:14px;box-shadow:0 12px 35px rgba(0,0,0,.12)"></div>`;
-  $("previewOverlay").classList.add("show");
-  document.body.style.overflow = "hidden";
-}
+});
 
-document.querySelectorAll(".chip").forEach((btn) => {
+$("designFile").addEventListener("change", function () {
+  $("fileName").textContent = this.files[0]?.name || "PNG, JPG, PDF, atau SVG · Maksimal 5 MB";
+});
+
+$("trackingForm").addEventListener("submit", async function (e) {
+  e.preventDefault();
+  const button = this.querySelector("button");
+  button.disabled = true;
+  $("trackResult").style.display = "block";
+  $("trackOrderTitle").textContent = "Mencari pesanan…";
+  $("trackOrderDesc").textContent = "";
+  $("trackSteps").replaceChildren();
+  try {
+    const data = new FormData();
+    data.set("code", $("trackingCode").value);
+    const {order, statuses} = await sendOrderRequest("track", data);
+    $("trackOrderTitle").textContent = "Pesanan " + order.code;
+    $("trackOrderDesc").textContent = order.product + " · " + order.quantity + " pcs";
+    const cancelled = order.status === 9;
+    statuses.forEach((status, i) => {
+      if (cancelled !== (i === 9)) return;
+      const step = document.createElement("div");
+      step.className = "track-line";
+      const dot = document.createElement("span");
+      dot.className = "dot" + (i > order.status ? " pending" : "");
+      const label = document.createElement(i === order.status ? "strong" : "span");
+      label.textContent = status + (i === order.status ? " · Status saat ini" : "");
+      step.append(dot, label);
+      $("trackSteps").append(step);
+    });
+  } catch (error) {
+    $("trackOrderTitle").textContent = "Pesanan belum bisa ditampilkan";
+    $("trackOrderDesc").textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+const chips = document.querySelectorAll(".chip");
+chips.forEach((btn) => {
+  btn.setAttribute("aria-pressed", btn.classList.contains("active"));
   btn.addEventListener("click", () => {
-    document.querySelectorAll(".chip").forEach((b) => b.classList.remove("active"));
-    btn.classList.add("active");
+    chips.forEach((chip) => {
+      chip.classList.toggle("active", chip === btn);
+      chip.setAttribute("aria-pressed", chip === btn);
+    });
     const filter = btn.dataset.filter;
     document.querySelectorAll(".product-card").forEach((card) => {
       card.style.display =
@@ -233,17 +164,42 @@ document.querySelectorAll(".chip").forEach((btn) => {
   });
 });
 
-if ($("menuBtn")) {
-  $("menuBtn").addEventListener("click", () =>
-    $("navlinks").classList.toggle("open")
-  );
+if ("IntersectionObserver" in window && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add("enter");
+      observer.unobserve(entry.target);
+    }
+  });
+  document.querySelectorAll(
+    ".section-head, .product-card, .studio-launcher-box, .step, .feature-image, .feature-copy, .portfolio-grid img, .cta-box, .collection-banner"
+  ).forEach((element) => observer.observe(element));
 }
 
-document.querySelectorAll(".navlinks a").forEach((a) =>
-  a.addEventListener("click", () => {
-    if ($("navlinks")) $("navlinks").classList.remove("open");
-  })
-);
+const menuButton = $("menuBtn");
+const menu = $("navlinks");
+function setMenuOpen(open) {
+  menu.classList.toggle("open", open);
+  menuButton.setAttribute("aria-expanded", open);
+  menuButton.setAttribute("aria-label", open ? "Tutup menu" : "Buka menu");
+}
+
+if (menuButton && menu) {
+  menuButton.addEventListener("click", (event) => {
+    const open = !menu.classList.contains("open");
+    setMenuOpen(open);
+    if (open && event.detail === 0) menu.querySelector("a")?.focus();
+  });
+  document.addEventListener("focusin", (event) => {
+    if (menu.classList.contains("open") && !menu.contains(event.target) && event.target !== menuButton) {
+      setMenuOpen(false);
+    }
+  });
+  document.addEventListener("click", (event) => {
+    if (menu.classList.contains("open") && !menuButton.contains(event.target)) setMenuOpen(false);
+  });
+}
 
 document.querySelectorAll(".overlay").forEach((overlay) => {
   overlay.addEventListener("click", (e) => {
@@ -253,17 +209,10 @@ document.querySelectorAll(".overlay").forEach((overlay) => {
 
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
-    document.querySelectorAll(".overlay.show").forEach((o) => closeModal(o.id));
-  }
-});
-
-window.addEventListener("storage", (e) => {
-  if (e.key === "merchora_demo_orders") {
-    try {
-      orders = JSON.parse(e.newValue || "[]");
-    } catch (err) {
-      orders = [];
+    if (menu?.classList.contains("open")) {
+      setMenuOpen(false);
+      menuButton.focus();
     }
-    renderAdmin();
+    document.querySelectorAll(".overlay.show").forEach((o) => closeModal(o.id));
   }
 });

@@ -15,6 +15,8 @@
 
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/custom-design.css" />
+  <link rel="preload" href="assets/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/client.css">
 </head>
 
 <body>
@@ -28,7 +30,7 @@
       <nav class="navlinks" id="navlinks">
         <a href="index.html#home">Beranda</a>
         <a href="index.html#catalog">Katalog</a>
-        <a href="studio.html" style="color: var(--merchora-red);">Studio Desain</a>
+        <a href="studio.html" aria-current="page">Studio Desain</a>
         <a href="#koleksi-kaos">Model Kaos</a>
         <a href="index.html#how">Cara Pesan</a>
         <a href="index.html#portfolio">Portofolio</a>
@@ -36,7 +38,7 @@
       </nav>
       <div class="nav-actions">
         <button class="btn btn-primary" onclick="openOrder()">Mulai Pesan <span>↗</span></button>
-        <button class="menu-btn" id="menuBtn" aria-label="Buka menu">☰</button>
+        <button class="menu-btn" id="menuBtn" aria-controls="navlinks" aria-expanded="false" aria-label="Buka menu">☰</button>
       </div>
     </div>
   </header>
@@ -62,7 +64,7 @@
           <div class="designer-panel">
             <div class="studio-panel-head">
               <h3>Atur desainmu secara bebas</h3>
-              <p>Pilih produk, atur sisi depan/belakang, unggah artwork, atau geser elemen langsung di preview.</p>
+              <p>Pilih produk, unggah gambar di tab Artwork atau tambahkan teks. Geser desain langsung di area cetak.</p>
             </div>
 
             <div class="studio-tabs" role="tablist" aria-label="Kategori kustomisasi">
@@ -153,12 +155,12 @@
 
                   <div class="designer-field">
                     <label for="designArtX">Geser kiri / kanan <output id="designArtXValue">Tengah</output></label>
-                    <input id="designArtX" type="range" min="-100" max="100" value="0">
+                    <input id="designArtX" type="range" min="-160" max="160" value="0">
                   </div>
 
                   <div class="designer-field">
                     <label for="designY">Geser atas / bawah <output id="designYValue">Tengah</output></label>
-                    <input id="designY" type="range" min="25" max="75" value="48">
+                    <input id="designY" type="range" min="0" max="100" value="50">
                   </div>
 
                   <div class="designer-field">
@@ -241,11 +243,11 @@
                     <div class="designer-fields">
                       <div class="designer-field">
                         <label for="designTextX">Geser teks X <output id="designTextXValue">Tengah</output></label>
-                        <input id="designTextX" type="range" min="-120" max="120" value="0">
+                        <input id="designTextX" type="range" min="-160" max="160" value="0">
                       </div>
                       <div class="designer-field">
                         <label for="designTextY">Geser teks Y <output id="designTextYValue">Tengah</output></label>
-                        <input id="designTextY" type="range" min="20" max="82" value="58">
+                        <input id="designTextY" type="range" min="0" max="100" value="50">
                       </div>
                     </div>
                     <button type="button" class="studio-mini-btn" id="centerText" style="margin-top: 8px;">Pusatkan Teks</button>
@@ -303,15 +305,17 @@
           </div>
 
           <div class="designer-stage">
-            <div class="stage-toolbar">
-              <div class="designer-stage-head" style="margin-bottom: 0;">
-                <span>LIVE MOCKUP PREVIEW</span>
-                <span id="designProductLabel">Kaos Custom · Sisi Depan</span>
+            <div class="studio-preview">
+              <div class="stage-toolbar">
+                <div class="designer-stage-head" style="margin-bottom: 0;">
+                  <span>LIVE MOCKUP PREVIEW</span>
+                  <span id="designProductLabel">Kaos Custom · Sisi Depan</span>
+                </div>
+                <button class="studio-mini-btn" id="zoomPrintArea" type="button" aria-pressed="false" aria-controls="designCanvas">Perbesar area cetak</button>
               </div>
-            </div>
-
-            <div class="canvas-wrap">
-              <canvas id="designCanvas" width="900" height="760" aria-label="Preview desain merchandise"></canvas>
+              <div class="canvas-wrap">
+                <canvas id="designCanvas" width="900" height="760" aria-label="Preview desain merchandise"></canvas>
+              </div>
             </div>
 
             <div class="studio-spec-bar" aria-label="Ringkasan spesifikasi desain">
@@ -334,7 +338,7 @@
               </div>
             </div>
 
-            <p class="hint">Tips: kamu bisa menggeser artwork atau teks langsung pada gambar preview di atas, atau mengaturnya melalui tab kontrol di sebelah kiri.</p>
+            <p class="hint">Geser gambar atau teks untuk mengatur posisinya. Garis batas area cetak tidak ikut diunduh.</p>
           </div>
         </div>
       </div>
@@ -417,7 +421,7 @@
           <h4>Contact</h4>
           <a href="#" onclick="showToast('Tambahkan nomor WhatsApp bisnis di bagian konfigurasi.');return false">WhatsApp</a>
           <a href="mailto:hello@merchora.example">Email</a>
-          <a href="#" onclick="openAdmin();return false">Admin Demo</a>
+          <a href="admin.html" class="admin-link">Admin</a>
         </div>
       </div>
       <div class="copyright"><span>© 2026 MERCHORA. Prototype website.</span><span>Designed for your ideas.</span></div>
@@ -435,13 +439,12 @@
       </div>
       <div class="modal-body">
         <div id="orderFormWrap">
-          <div class="notice">Ini adalah prototype. Formulir akan menyimpan contoh pesanan di browser, bukan mengirim
-            pesanan sungguhan ke server.</div>
+          <div class="notice" id="orderNotice" role="status">Setelah mengirim pesanan, simpan kode untuk melacak statusnya.</div>
           <form id="orderForm">
             <div class="form-grid">
-              <div class="field"><label for="customerName">Nama lengkap *</label><input id="customerName" name="name"
+              <div class="field"><label for="customerName">Nama lengkap *</label><input id="customerName" maxlength="100" name="name"
                   required placeholder="Nama kamu"></div>
-              <div class="field"><label for="customerPhone">Nomor WhatsApp *</label><input id="customerPhone"
+              <div class="field"><label for="customerPhone">Nomor WhatsApp *</label><input id="customerPhone" type="tel" maxlength="30"
                   name="phone" required placeholder="08xxxxxxxxxx"></div>
               <div class="field"><label for="productSelect">Produk *</label><select id="productSelect" name="product"
                   required>
@@ -456,7 +459,7 @@
                   <option>Lanyard &amp; ID Card</option>
                 </select></div>
               <div class="field"><label for="quantity">Jumlah pesanan *</label><input id="quantity" name="quantity"
-                  type="number" min="1" value="20" required></div>
+                  type="number" min="1" max="1000000" value="20" required></div>
               <div class="field"><label for="color">Warna produk</label><input id="color" name="color"
                   placeholder="Contoh: Hitam, putih"></div>
               <div class="field"><label for="size">Ukuran / spesifikasi</label><input id="size" name="size"
@@ -464,13 +467,13 @@
               <div class="field full"><label for="designFile">Upload desain (opsional)</label>
                 <div class="file-box"><input id="designFile" name="design" type="file"
                     accept=".png,.jpg,.jpeg,.pdf,.svg">
-                  <div class="hint" id="fileName">Format: PNG, JPG, PDF, atau SVG. File hanya dicatat pada prototype
-                    ini.</div>
+                  <div class="hint" id="fileName">PNG, JPG, PDF, atau SVG · Maksimal 5 MB</div>
                 </div>
               </div>
-              <div class="field full"><label for="notes">Catatan tambahan</label><textarea id="notes" name="notes"
+              <div class="field full"><label for="notes">Catatan tambahan</label><textarea id="notes" name="notes" maxlength="3000"
                   placeholder="Tuliskan kebutuhan, tenggat acara, atau detail lain."></textarea></div>
             </div>
+            <p id="orderError" class="form-error" role="alert" hidden></p>
             <div class="modal-actions"><button type="button" class="btn btn-outline"
                 onclick="closeModal('orderOverlay')">Batal</button><button type="submit" class="btn btn-primary">Kirim
                 Permintaan ↗</button></div>
@@ -479,11 +482,10 @@
         <div class="success-state" id="orderSuccess">
           <div class="success-icon">✓</div>
           <h3>Permintaan tercatat!</h3>
-          <p class="hint">Nomor order demo kamu:</p>
-          <div class="order-code" id="generatedCode">MER-0001</div>
-          <p class="hint">Simpan nomor ini untuk mencoba fitur tracking. Jika kamu menggunakan Studio Desain, preview
-            mockup ikut dicatat pada pesanan demo. Pada website produksi, admin akan menghubungi pelanggan untuk
-            konfirmasi harga dan detail pesanan.</p><button class="btn btn-dark"
+          <p class="hint">Nomor pesanan kamu</p>
+          <div class="order-code" id="generatedCode"></div>
+          <button class="text-btn" type="button" id="copyCode">Salin kode</button>
+          <p class="hint">Simpan kode ini untuk memantau pesanan. Tim MERCHORA akan menghubungi kamu untuk konfirmasi harga dan detail produksi.</p><button class="btn btn-dark"
             onclick="closeModal('orderOverlay');openTracking(document.getElementById('generatedCode').textContent)">Lacak
             Pesanan</button>
         </div>
@@ -503,60 +505,15 @@
       <div class="modal-body">
         <form id="trackingForm">
           <div class="field"><label for="trackingCode">Nomor pesanan</label><input id="trackingCode"
-              placeholder="Contoh: MER-0001" required></div>
+              placeholder="Masukkan kode MER-…" required></div>
           <button class="btn btn-primary" type="submit">Cek Status ↗</button>
         </form>
         <div class="track-result" id="trackResult">
           <h4 id="trackOrderTitle">Order ditemukan</h4>
-          <p id="trackOrderDesc">Contoh tampilan status pesanan.</p>
+          <p id="trackOrderDesc"></p>
           <div id="trackSteps"></div>
         </div>
       </div>
-    </div>
-  </div>
-
-  <!-- Admin Demo Modal -->
-  <div class="overlay" id="adminOverlay" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
-    <div class="modal">
-      <div class="modal-head">
-        <div>
-          <h3 id="adminTitle">Admin order desk.</h3>
-          <p>Panel demo untuk melihat pesanan yang tersimpan di browser ini.</p>
-        </div><button class="close" onclick="closeModal('adminOverlay')">×</button>
-      </div>
-      <div class="modal-body">
-        <div class="notice">Panel ini hanya simulasi frontend. Belum menggunakan login, database server, atau
-          sinkronisasi antarperangkat.</div>
-        <div class="table-wrap">
-          <table class="admin-table">
-            <thead>
-              <tr>
-                <th>Order</th>
-                <th>Pelanggan</th>
-                <th>Produk</th>
-                <th>Jumlah</th>
-                <th>Desain</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody id="adminRows"></tbody>
-          </table>
-        </div>
-        <p class="hint" id="adminEmpty">Belum ada pesanan demo. Buat pesanan melalui tombol Mulai Pesan.</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- Design Preview Modal -->
-  <div class="overlay" id="previewOverlay" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
-    <div class="modal">
-      <div class="modal-head">
-        <div>
-          <h3 id="previewTitle">Design preview.</h3>
-          <p>Gambaran desain yang terlampir pada pesanan.</p>
-        </div><button class="close" onclick="closeModal('previewOverlay')" aria-label="Tutup">×</button>
-      </div>
-      <div class="modal-body" id="previewBody"></div>
     </div>
   </div>
 

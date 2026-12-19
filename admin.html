@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#155771">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Admin | MERCHORA</title>
+  <link rel="icon" href="assets/merchora-logo-concept.png">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+  <script defer src="js/admin.js"></script>
+</head>
+<body>
+  <div class="auth" id="auth">
+    <div class="welcome">
+      <a class="brand" href="index.html"><span class="brand-mark"></span><span>MERCHORA<small>YOUR DESIGN. YOUR MERCH.</small></span></a>
+      <h1>Kelola pesanan.<br><span>Pantau produksi.</span></h1>
+      <div class="merch" aria-hidden="true">
+        <div class="sun"></div>
+        <img class="tote" src="assets/tote_bag_blank.png" alt="">
+        <img class="stamp" src="assets/merchora-logo-concept.png" alt="">
+        <img class="bottle" src="assets/tumbler_blank.png" alt="">
+      </div>
+    </div>
+    <div class="auth-panel">
+      <div>
+        <span class="eyeline">MERCHORA ADMIN</span>
+        <h2 id="authTitle">Memuat…</h2>
+        <p id="authHint"></p>
+        <form id="login" hidden>
+          <label id="setupName" hidden>Nama admin<input name="name" maxlength="100" autocomplete="name" placeholder="Nama lengkap"></label>
+          <label>Email<input type="email" name="email" required maxlength="190" autocomplete="username" placeholder="nama@contoh.com"></label>
+          <label>Kata sandi<input type="password" name="password" required minlength="10" maxlength="72" autocomplete="current-password" placeholder="Minimal 10 karakter"></label>
+          <p class="form-error" role="alert" hidden></p>
+          <button class="btn btn-primary" type="submit">Masuk</button>
+        </form>
+        <a href="index.html" class="back-link">← Kembali ke toko</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="workspace" hidden>
+    <button id="scrim" aria-label="Tutup navigasi" hidden></button>
+    <aside id="sidebar">
+      <a class="brand" href="#dashboard"><span class="brand-mark"></span><span>MERCHORA<small>ADMINISTRASI TOKO</small></span></a>
+      <nav aria-label="Menu admin">
+        <small>Menu utama</small>
+        <a href="#dashboard" data-icon="grid">Dashboard</a>
+        <a href="#orders" data-icon="bag">Pesanan</a>
+        <a href="#customers" data-icon="users">Pelanggan</a>
+        <small>Pengaturan</small>
+        <a href="#account" data-icon="settings">Akun admin</a>
+        <a href="index.html" target="_blank" rel="noopener" data-icon="external">Lihat toko</a>
+      </nav>
+      <div class="side-bottom">
+        <div class="profile"><span class="avatar"></span><div><strong class="admin-name"></strong><small>Administrator</small></div></div>
+        <button data-icon="logout" id="logout">Keluar</button>
+      </div>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <button class="square mobile-menu" id="menu" data-icon="menu" aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false"></button>
+        <span class="crumb">Admin <b>/</b> <strong id="breadcrumb"></strong></span>
+        <span class="today" id="today" data-icon="calendar"></span>
+        <button class="square" data-icon="refresh" id="reload" aria-label="Muat ulang data" title="Muat ulang data"></button>
+        <a class="avatar" href="#account" aria-label="Akun admin"></a>
+      </div>
+      <div class="content">
+        <div class="heading">
+          <div><h1 id="title"></h1><p id="subtitle"></p></div>
+          <button class="btn btn-primary" id="newOrder" data-icon="plus">Tambah pesanan</button>
+        </div>
+        <p class="form-error" role="alert" id="pageError" hidden></p>
+        <div id="dashboard" hidden>
+          <div class="metrics" id="metrics"></div>
+          <div class="charts">
+            <section class="card">
+              <div class="section-head"><h2>Pesanan masuk</h2>
+                <select id="days" aria-label="Periode grafik"><option value="7">7 hari terakhir</option><option value="30">30 hari terakhir</option></select>
+              </div>
+              <div id="chart"></div>
+            </section>
+            <section class="card">
+              <div class="section-head"><h2>Produk terlaris</h2><small>Semua waktu</small></div>
+              <div id="popular"></div>
+            </section>
+          </div>
+        </div>
+
+        <section class="card records" id="records" hidden>
+          <div class="section-head">
+            <h2 id="tableTitle"></h2>
+            <a href="#orders" id="allOrders">Semua pesanan →</a>
+            <a class="btn btn-outline" id="export" data-icon="download" hidden>Ekspor CSV</a>
+          </div>
+          <form id="filters" hidden>
+            <label class="search" data-icon="search"><input type="search" name="q" maxlength="100" aria-label="Cari pesanan"></label>
+            <div id="orderFilters">
+              <select name="status" aria-label="Filter status"></select>
+              <select name="product" aria-label="Filter produk"></select>
+              <select name="sort" aria-label="Urutan"><option value="new">Terbaru</option><option value="old">Terlama</option></select>
+              <label>Dari<input type="date" name="from"></label>
+              <label>Sampai<input type="date" name="to"></label>
+            </div>
+            <button type="reset" class="link">Reset</button>
+          </form>
+          <div id="filterSummary" hidden></div>
+          <div id="listing"></div>
+          <div id="pagination" hidden>
+            <span></span>
+            <button id="prev" class="square" aria-label="Sebelumnya" data-icon="left"></button>
+            <button id="next" class="square" aria-label="Berikutnya" data-icon="right"></button>
+          </div>
+        </section>
+
+        <section class="card account" id="account" hidden>
+          <h2>Profil dan kata sandi</h2>
+          <form id="accountForm">
+            <label>Nama admin<input name="name" maxlength="100" required autocomplete="name"></label>
+            <label>Email<input name="email" type="email" maxlength="190" required autocomplete="username"></label>
+            <label>Kata sandi baru<input type="password" name="password" minlength="10" maxlength="72" autocomplete="new-password" placeholder="Kosongkan jika tidak diubah"></label>
+            <label>Kata sandi saat ini<input type="password" name="current" required autocomplete="current-password"></label>
+            <p class="form-error" role="alert" hidden></p>
+            <button class="btn btn-primary">Simpan perubahan</button>
+          </form>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="modal" aria-labelledby="modalTitle">
+    <div class="modal-top"><h2 id="modalTitle"></h2><button class="square" aria-label="Tutup" data-close data-icon="close"></button></div>
+    <div id="modalContent"></div>
+  </dialog>
+  <div class="toast" id="toast" role="status"></div>
+</body>
+</html>

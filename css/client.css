@@ -1,0 +1,177 @@
+/* Client pages only. One Latin variable font covers all UI weights. */
+@font-face {
+  font-family: Outfit;
+  src: url("../assets/fonts/outfit-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+body {
+  --font: Outfit, "Segoe UI", sans-serif;
+  font-family: var(--font);
+  font-weight: 400;
+}
+
+:focus-visible { outline: 3px solid #15759a; outline-offset: 4px }
+section[id] { scroll-margin-top: 78px }
+.announcement { font-size: 11px; font-weight: 600; letter-spacing: .13em; text-wrap: balance }
+.nav .brand, footer .brand { font-weight: 865; letter-spacing: -.045em }
+.brand small { font-weight: 650; letter-spacing: .17em }
+.navlinks { font-size: 14px; gap: clamp(16px, 1.8vw, 28px); font-weight: 590; color: #33454b }
+.navlinks a, .chip { position: relative }
+.navlinks a::after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  height: 2px;
+  inset-inline: 0;
+  background: var(--orange);
+  border-radius: 2px;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.navlinks a:is(:hover, :focus-visible, [aria-current])::after { transform: scaleX(1) }
+.navlinks a[aria-current] { color: var(--orange) }
+.btn { font-size: 14px; font-weight: 650; line-height: 1.45 }
+.btn span { display: inline-block }
+.eyebrow, .kicker { font-size: 12px; font-weight: 725; letter-spacing: .135em }
+h1 { letter-spacing: -.032em; word-spacing: .045em }
+h2, .studio h2, .collection-banner h2 { font-weight: 765; letter-spacing: -.026em; line-height: 1.09; text-wrap: balance }
+h3 { letter-spacing: -.02em; font-weight: 690 }
+.section-desc, .studio-launcher-copy p, .cta-box p, .feature-copy li { font-size: 16px; line-height: 1.6 }
+.chip { font-size: 14px; font-weight: 600; padding: 9px 17px }
+.trust-inner { font-weight: 670; letter-spacing: .1em; color: #54656a }
+.step h3 { font-size: 18px; line-height: 1.2 }
+.step p, .studio-launcher-card ul { font-size: 14px }
+.footer-grid p, .footer-grid a:not(.brand) { font-size: 14px }
+.footer-grid h4, .copyright, .portfolio-caption { font-size: 12px }
+.modal-head h3 { font-size: 24px; font-weight: 740; letter-spacing: -.025em }
+.modal-head p, .modal label, .modal .notice, .track-result p, .track-line { font-size: 14px }
+.modal label { font-weight: 600 }
+.modal input, .modal select, .modal textarea { font-size: 16px }
+.hint, .studio-note { font-size: 13px }
+.studio-panel-head p { font-size: 14px }
+.studio-tab, .product-pill, .side-btn, .bg-pill, .designer-field label { font-weight: 610; font-size: 13px }
+.studio-mini-btn, .designer-actions .btn { font-weight: 640 }
+.spec-item strong { font-size: 14px; font-weight: 610 }
+.item { font-weight: 550 }
+header > .brand { font-size: 21px; font-weight: 850; letter-spacing: -.03em; color: #1d708f }
+
+@media (max-width: 1040px) {
+  .navlinks {
+    display: none;
+    position: absolute;
+    inset: 100% 0 auto;
+    background: var(--paper);
+    padding: 20px 6%;
+    border-bottom: 1px solid var(--line);
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 17px;
+    max-height: 80svh;
+    overflow-y: auto;
+  }
+  .navlinks.open { display: flex }
+  .menu-btn { display: block; line-height: 1.1; cursor: pointer }
+  .hero .how-link { display: none }
+}
+@media (max-width: 820px) {
+  .hero-grid { grid-template-columns: 1fr; gap: 18px; max-width: 560px; padding: 36px 0 42px }
+  .hero-art { max-width: 412px; margin-inline: auto }
+  .trust-inner { justify-content: center; gap: 12px 22px }
+  .trust-inner strong { width: 100%; text-align: center }
+  .section-head { display: block }
+  .section-desc { margin-top: 12px }
+}
+@media (max-width: 650px) {
+  section[id] { scroll-margin-top: 65px }
+  .announcement { font-size: 10px; letter-spacing: .045em; padding-inline: 10px }
+  .nav { gap: 8px }
+  .nav .brand { font-size: 21px; gap: 7px }
+  .nav .brand small { font-size: 7px }
+  .nav .brand-mark { flex-basis: 30px; width: 30px; height: 30px }
+  .nav-actions .btn { display: inline-flex; font-size: 12px; padding: 11px 12px }
+  .nav-actions .btn span { display: none }
+  .menu-btn { padding: 8px 10px }
+  .hero-buttons .btn { padding-inline: 12px }
+  .hero-note { gap: 5px 12px }
+  .hero-note, .eyebrow, .kicker { font-size: 11px }
+  .trust-inner { font-size: 10px }
+  .chip { font-size: 13px; padding: 9px 13px }
+  .step h3 { font-size: 16px }
+  .step p { font-size: 13px }
+  .section-desc, .studio-launcher-copy p { font-size: 15px }
+  .designer-field input[type=text], .designer-field select { font-size: 16px }
+  .studio-tab { padding-inline: 2px; font-size: 12px }
+  .product-pills { gap: 4px }
+  .product-pill { padding-inline: 8px; font-size: 12px; flex-grow: 1 }
+  .product-info { padding: 12px 10px }
+  .product-foot .text-btn { padding-block: 9px }
+}
+@media (max-width: 370px) {
+  header > .brand { font-size: 16px; gap: 5px }
+  .product-pill { flex-basis: 29% }
+  .nav .brand { font-size: 17px }
+  .nav .brand small { display: none }
+  .nav-actions { gap: 6px }
+  .nav-actions .btn { padding-inline: 9px }
+  .hero .btn { font-size: 12px; padding-inline: 9px }
+  .product-grid { grid-template-columns: 1fr }
+  .product-image { height: 195px }
+}
+
+/* Animate only on entry or interaction. The default state is always visible. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes appear {
+    from { opacity: 0; translate: 0 14px }
+  }
+  @keyframes settle {
+    from { opacity: 0; translate: 0 16px; scale: .95 }
+    70% { translate: 0 -3px }
+  }
+  @keyframes draw-line {
+    from { stroke-dashoffset: 1 }
+    to { stroke-dashoffset: 0 }
+  }
+  .swash path {
+    stroke-dasharray: 1;
+    animation: draw-line .5s .15s ease-out backwards;
+  }
+  .art-bag, .art-bottle, .art-sticker, .accents {
+    animation: settle .48s ease-out backwards;
+  }
+  .art-bottle { animation-delay: .08s }
+  .art-sticker { animation-delay: .16s }
+  .accents { animation-delay: .22s }
+  .enter { animation: appear .42s ease-out backwards }
+  .enter:nth-child(4n + 2) { animation-delay: .045s }
+  .enter:nth-child(4n + 3) { animation-delay: .09s }
+  .enter:nth-child(4n + 4) { animation-delay: .135s }
+  .navlinks.open, .studio-tab-pane:not([hidden]), .success-state,
+  .track-result, .kaos-card, .item[aria-pressed=true] { animation: appear .22s ease-out }
+  .navlinks a::after, .btn span, .item img, .step-num, .studio-colors button, .kaos-card {
+    transition: transform .22s ease-out;
+  }
+  .btn, .item, .product-pill, .chip, .bg-pill, .side-btn, .studio-mini-btn {
+    transition: background-color .18s, color .18s, border-color .18s, transform .18s;
+  }
+  .art-card, .art-sticker { transition: translate .3s ease-out, rotate .3s ease-out }
+  .btn:active, .chip:active, .product-pill:active, .item:active { transform: scale(.97) }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .btn:hover span { transform: translate(2px,-2px) }
+  .art-card:hover { translate: 0 -9px; rotate: calc(var(--angle) * .6) }
+  .art-sticker:hover { rotate: -5deg }
+  .step:hover .step-num { transform: rotate(-6deg) scale(1.08) }
+  .item:hover img, .studio-colors button:hover { transform: scale(1.09) }
+  .kaos-card:hover { transform: translateY(-4px) }
+  .product-pill:hover, .side-btn:hover, .bg-pill:hover { transform: translateY(-2px) }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto }
+  *, *::before, *::after { animation: none !important; transition: none !important }
+  .btn:hover, .product-card:hover, .product-card:hover .product-image > :is(img, .sticker-set, .id-card) {
+    transform: none;
+  }
+}
